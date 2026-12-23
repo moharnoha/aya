@@ -1,237 +1,785 @@
-```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>claudsmm</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>متتبع الـ 400 يوم</title>
     <style>
-        html, body {
+        :root {
+            --bg-color: #FFFFFF;
+            --text-color: #111827;
+            --muted-text: #6B7280;
+            --border-color: #E5E7EB;
+            --primary-color: #0066CC;
+            --success-color: #10B981;
+            --bonus-color: #F59E0B;
+            --hifz-color: #8B5CF6;
+            --card-bg: #F9FAFB;
+        }
+
+        * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            height: 100%;
-            overflow: hidden;
-            font-family: 'Inter', sans-serif;
-            background-color: #ffffff;
-            color: #1e293b;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        .main-content {
-            height: 100%;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            box-sizing: border-box;
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding-bottom: 40px;
+            max-width: 480px;
+            margin: 0 auto;
         }
 
-        /* --- Wallet Section --- */
-        .wallet-section {
-            background-color: #ffffff;
-            padding: 30px 24px;
+        /* رأس الصفحة الثابت */
+        header {
+            position: sticky;
+            top: 0;
+            background-color: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 8px;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding: 0 2px;
+            gap: 6px;
+        }
+
+        .title-group {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            direction: rtl;
+            gap: 6px;
+            min-width: 0;
         }
 
-        .wallet-label {
-            font-size: 0.85rem;
-            color: #94a3b8;
-            margin: 0 0 4px 0;
-        }
-
-        .wallet-balance {
-            font-size: 1.6rem;
+        h1 {
+            font-size: 15px;
             font-weight: 700;
-            color: #0f172a;
-            margin: 0;
+            color: var(--text-color);
+            white-space: nowrap;
         }
 
-        .deposit-btn {
-            background-color: #f1f5f9;
-            color: #0f172a;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 10px;
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .total-badge {
+            font-size: 11px;
             font-weight: 600;
-            font-size: 0.9rem;
+            color: var(--primary-color);
+            background-color: #EFF6FF;
+            padding: 4px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .copy-code-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: #FFFFFF;
+            color: var(--text-color);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
+            flex-shrink: 0;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
-        /* --- Minimalist Form --- */
-        .order-form {
-            padding: 0 24px 40px;
-            direction: rtl;
+        .copy-code-btn:active {
+            background-color: #F3F4F6;
         }
 
-        .form-group {
-            margin-bottom: 24px;
+        .copy-code-btn.copied {
+            border-color: var(--success-color);
+            background-color: #ECFDF5;
+            color: var(--success-color);
         }
 
-        .form-group label {
-            display: block;
-            font-size: 0.8rem;
+        /* علامة التحميل والحفظ */
+        .save-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
             font-weight: 600;
-            color: #64748b;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            color: var(--primary-color);
+            background-color: #EFF6FF;
+            padding: 2px 7px;
+            border-radius: 12px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
         }
 
-        .input-wrapper {
-            position: relative;
-            border-bottom: 2px solid #f1f5f9;
-            transition: border-color 0.3s;
+        .save-indicator.visible {
+            opacity: 1;
         }
 
-        .input-wrapper:focus-within {
-            border-color: #0f172a;
+        .save-indicator.saved {
+            color: var(--success-color);
+            background-color: #ECFDF5;
         }
 
-        .form-control {
-            width: 100%;
-            padding: 12px 0;
-            border: none;
-            background: transparent;
-            font-family: 'Inter', sans-serif;
-            font-size: 1rem;
-            color: #0f172a;
-            outline: none;
-            box-sizing: border-box;
+        .spinner {
+            width: 10px;
+            height: 10px;
+            border: 2px solid #BFDBFE;
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
         }
 
-        select.form-control {
-            appearance: none;
-            cursor: pointer;
+        .save-indicator.saved .spinner {
+            display: none;
         }
 
-        textarea.form-control {
-            resize: none;
-            height: 60px;
-            font-size: 0.9rem;
-            color: #64748b;
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
 
-        .row-grid {
+        /* عناوين الأعمدة */
+        .columns-header {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
+            grid-template-columns: 34px 1fr 42px 120px 30px 30px;
+            gap: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--muted-text);
+            text-align: center;
+            align-items: center;
         }
 
-        /* --- Footer Info --- */
-        .summary-card {
-            margin-top: 10px;
-            padding: 20px;
-            background-color: #f8fafc;
-            border-radius: 16px;
+        .columns-header .prayer-head {
             display: flex;
             justify-content: space-between;
+            padding: 0 2px;
         }
 
-        .summary-item {
-            text-align: center;
+        .columns-header .bonus-label {
+            color: var(--bonus-color);
+            margin-right: 4px;
         }
 
-        .summary-label {
-            display: block;
-            font-size: 0.7rem;
-            color: #94a3b8;
-            margin-bottom: 4px;
+        .columns-header .hifz-label {
+            color: var(--hifz-color);
         }
 
-        .summary-value {
+        /* قائمة الأيام */
+        #days-container {
+            padding: 8px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .day-row {
+            display: grid;
+            grid-template-columns: 34px 1fr 42px 120px 30px 30px;
+            gap: 4px;
+            align-items: center;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px 5px;
+        }
+
+        .day-row.completed-row {
+            border-color: #A7F3D0;
+            background-color: #F0FDF4;
+        }
+
+        .day-num {
+            font-size: 12px;
             font-weight: 700;
-            color: #0f172a;
-            font-size: 1rem;
+            color: var(--text-color);
+            text-align: center;
+            line-height: 1.2;
         }
 
-        .buy-btn {
-            width: 100%;
-            background-color: #0f172a;
-            color: #ffffff;
-            border: none;
-            padding: 18px;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 1rem;
-            margin-top: 30px;
+        .day-num span {
+            display: block;
+            font-size: 9px;
+            font-weight: 400;
+            color: var(--muted-text);
+        }
+
+        /* خانتي وقت العمل */
+        .work-times {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .time-input {
+            height: 26px;
+            border: 1px solid #D1D5DB;
+            border-radius: 6px;
+            background-color: #FFFFFF;
+            font-size: 16px;
+            transform: scale(0.72);
+            transform-origin: center;
+            width: 138%;
+            margin: -3px -19%;
+            text-align: center;
+            color: var(--text-color);
+            outline: none;
+        }
+
+        .time-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        /* خانة مجموع العمل */
+        .work-total {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-align: center;
+            background-color: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            padding: 6px 2px;
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        /* مربعات الصلاة + مربع الامتياز */
+        .prayers-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .cb-box {
+            width: 16px;
+            height: 16px;
+            appearance: none;
+            -webkit-appearance: none;
+            border: 1.5px solid #9CA3AF;
+            border-radius: 4px;
+            background-color: #FFFFFF;
             cursor: pointer;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            position: relative;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
         }
 
-        .buy-btn:active {
-            transform: scale(0.98);
+        .cb-box:checked {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        .cb-box:checked::after {
+            content: "✓";
+            position: absolute;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* إبعاد مربع الامتياز قليلاً */
+        .cb-bonus {
+            margin-right: 6px;
+            border-color: var(--bonus-color);
+        }
+
+        .cb-bonus:checked {
+            background-color: var(--bonus-color);
+            border-color: var(--bonus-color);
+        }
+
+        /* مربع الحفظ */
+        .hifz-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cb-hifz {
+            width: 20px;
+            height: 20px;
+            border-color: var(--hifz-color);
+            border-radius: 6px;
+        }
+
+        .cb-hifz:checked {
+            background-color: var(--hifz-color);
+            border-color: var(--hifz-color);
+        }
+
+        /* مربع تعلم اللغة */
+        .lang-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cb-lang {
+            width: 20px;
+            height: 20px;
+            border-color: var(--primary-color);
+            border-radius: 6px;
+        }
+
+        .cb-lang:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        /* إشعار عائم للحفظ والنسخ */
+        #save-toast {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: #111827;
+            color: #FFFFFF;
+            padding: 8px 16px;
+            border-radius: 24px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 999;
+        }
+
+        #save-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #save-toast .toast-spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #FFFFFF;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        #save-toast.done .toast-spinner {
+            display: none;
         }
     </style>
 </head>
 <body>
 
-    <div class="main-content">
-        <div class="wallet-section">
-            <div>
-                <p class="wallet-label">Available Balance</p>
-                <p class="wallet-balance">$0.00</p>
+    <header>
+        <div class="header-top">
+            <div class="title-group">
+                <h1>جدول الـ 400 يوم</h1>
+                <div class="save-indicator" id="header-save-status">
+                    <span class="spinner"></span>
+                    <span id="header-save-text">جاري الحفظ...</span>
+                </div>
             </div>
-            <button class="deposit-btn">Top Up</button>
+            <div class="header-right">
+                <button class="copy-code-btn" id="copy-code-btn" type="button" aria-label="نسخ الكود مع البيانات" title="نسخ الكود مع البيانات">
+                    <svg id="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                </button>
+                <div class="total-badge" id="summary-badge">إجمالي العمل: 0 س</div>
+            </div>
         </div>
-
-        <div class="order-form">
-            <div class="form-group">
-                <label>Service Category</label>
-                <div class="input-wrapper">
-                    <select class="form-control">
-                        <option selected disabled>Select a service</option>
-                        <option>Instagram Followers</option>
-                        <option>TikTok Views</option>
-                    </select>
-                </div>
+        <div class="columns-header">
+            <div>اليوم</div>
+            <div>العمل (من / إلى)</div>
+            <div>المجموع</div>
+            <div class="prayer-head">
+                <span>الصلاة (5)</span>
+                <span class="bonus-label">امتياز</span>
             </div>
-
-            <div class="form-group">
-                <label>Target Link</label>
-                <div class="input-wrapper">
-                    <input type="text" class="form-control" placeholder="https://...">
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>Description</label>
-                <div class="input-wrapper">
-                    <textarea class="form-control" readonly>High quality, non-drop service with instant start.</textarea>
-                </div>
-            </div>
-
-            <div class="row-grid">
-                <div class="form-group">
-                    <label>Quantity</label>
-                    <div class="input-wrapper">
-                        <input type="number" class="form-control" placeholder="1000">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Est. Delivery</label>
-                    <div class="input-wrapper">
-                        <input type="text" class="form-control" value="12 - 24h" readonly>
-                    </div>
-                </div>
-            </div>
-
-            <div class="summary-card">
-                <div class="summary-item">
-                    <span class="summary-label">Price per 1k</span>
-                    <span class="summary-value">$1.20</span>
-                </div>
-                <div class="summary-item">
-                    <span class="summary-label">Total Charge</span>
-                    <span class="summary-value">$0.00</span>
-                </div>
-            </div>
-
-            <button class="buy-btn">Confirm Order</button>
+            <div class="hifz-label">حفظ</div>
+            <div>لغة</div>
         </div>
+    </header>
+
+    <div id="days-container"></div>
+
+    <!-- علامة التحميل السفلية -->
+    <div id="save-toast">
+        <span class="toast-spinner"></span>
+        <span id="toast-text">جاري الحفظ...</span>
     </div>
 
+    <script id="embedded-data-seed" type="application/json">{}</script>
+
+    <script>
+        const TOTAL_DAYS = 400;
+        const PRIMARY_KEY = 'tracker_400_days_data_v2';
+        const BACKUP_KEY = 'tracker_400_days_backup_v2';
+        const DB_NAME = 'Tracker400DB';
+        const STORE_NAME = 'tracker_store';
+
+        let savedData = {};
+        let hideToastTimer = null;
+
+        const container = document.getElementById('days-container');
+        const summaryBadge = document.getElementById('summary-badge');
+        const headerStatus = document.getElementById('header-save-status');
+        const headerStatusText = document.getElementById('header-save-text');
+        const saveToast = document.getElementById('save-toast');
+        const toastText = document.getElementById('toast-text');
+        const copyBtn = document.getElementById('copy-code-btn');
+        const copyIcon = document.getElementById('copy-icon');
+
+        // ===== نظام الحفظ المزدوج (IndexedDB + localStorage + نسخة احتياطية داخلية) =====
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    reject(new Error('IndexedDB not supported'));
+                    return;
+                }
+                const request = indexedDB.open(DB_NAME, 1);
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME);
+                    }
+                };
+                request.onsuccess = (e) => resolve(e.target.result);
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function saveToIndexedDB(dataObj) {
+            try {
+                const db = await openDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    store.put(dataObj, 'main_data');
+                    store.put({
+                        data: dataObj,
+                        updatedAt: new Date().toISOString()
+                    }, 'backup_data');
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = (e) => reject(e.target.error);
+                });
+            } catch (err) {
+                console.warn('IndexedDB save fallback:', err);
+                return false;
+            }
+        }
+
+        async function loadFromIndexedDB() {
+            try {
+                const db = await openDB();
+                return new Promise((resolve) => {
+                    const tx = db.transaction(STORE_NAME, 'readonly');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.get('main_data');
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function safeParse(str) {
+            try {
+                const parsed = JSON.parse(str);
+                return (parsed && typeof parsed === 'object') ? parsed : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function hasAnyEntries(obj) {
+            return Boolean(obj && typeof obj === 'object' && Object.keys(obj).length > 0);
+        }
+
+        // إظهار علامة التحميل ثم إخفاؤها عند اكتمال الحفظ
+        function showSavingIndicator(msg = 'جاري الحفظ...') {
+            clearTimeout(hideToastTimer);
+            headerStatus.classList.remove('saved');
+            headerStatus.classList.add('visible');
+            headerStatusText.textContent = msg;
+
+            saveToast.classList.remove('done');
+            saveToast.classList.add('show');
+            toastText.textContent = msg;
+        }
+
+        function showSavedAndHide(msg = '✓ تم حفظ البيانات') {
+            headerStatus.classList.add('saved');
+            headerStatusText.textContent = '✓ تم الحفظ';
+
+            saveToast.classList.add('done');
+            toastText.textContent = msg;
+
+            hideToastTimer = setTimeout(() => {
+                headerStatus.classList.remove('visible');
+                saveToast.classList.remove('show');
+            }, 900);
+        }
+
+        async function persistData() {
+            showSavingIndicator();
+            updateGlobalSummary();
+
+            const payload = JSON.stringify(savedData);
+            try {
+                localStorage.setItem(PRIMARY_KEY, payload);
+                localStorage.setItem(BACKUP_KEY, payload);
+            } catch (e) {
+                console.warn('localStorage error:', e);
+            }
+
+            await saveToIndexedDB(savedData);
+
+            setTimeout(() => {
+                showSavedAndHide();
+            }, 250);
+        }
+
+        function calculateMinutes(start, end) {
+            if (!start || !end) return 0;
+            const [sh, sm] = start.split(':').map(Number);
+            const [eh, em] = end.split(':').map(Number);
+            let startMins = sh * 60 + sm;
+            let endMins = eh * 60 + em;
+            if (endMins < startMins) {
+                endMins += 24 * 60;
+            }
+            return endMins - startMins;
+        }
+
+        function formatDuration(mins) {
+            if (mins <= 0) return '0س';
+            const h = Math.floor(mins / 60);
+            const m = mins % 60;
+            if (m === 0) return `${h}س`;
+            return `${h}:${m.toString().padStart(2, '0')}`;
+        }
+
+        function updateGlobalSummary() {
+            let totalMins = 0;
+            for (let i = 1; i <= TOTAL_DAYS; i++) {
+                const d = savedData[i];
+                if (d && d.start && d.end) {
+                    totalMins += calculateMinutes(d.start, d.end);
+                }
+            }
+            const hours = (totalMins / 60).toFixed(1).replace('.0', '');
+            summaryBadge.textContent = `إجمالي العمل: ${hours} س`;
+        }
+
+        function checkRowCompletion(row, dayData) {
+            const allPrayers = dayData.prayers && dayData.prayers.every(Boolean);
+            if (allPrayers && dayData.hifz && dayData.lang && dayData.start && dayData.end) {
+                row.classList.add('completed-row');
+            } else {
+                row.classList.remove('completed-row');
+            }
+        }
+
+        function renderDays() {
+            container.innerHTML = '';
+            const fragment = document.createDocumentFragment();
+
+            for (let day = 1; day <= TOTAL_DAYS; day++) {
+                if (!savedData[day]) {
+                    savedData[day] = {
+                        start: '',
+                        end: '',
+                        prayers: [false, false, false, false, false],
+                        bonus: false,
+                        hifz: false,
+                        lang: false
+                    };
+                }
+                const d = savedData[day];
+                if (!Array.isArray(d.prayers)) {
+                    d.prayers = [false, false, false, false, false];
+                }
+                const mins = calculateMinutes(d.start, d.end);
+
+                const row = document.createElement('div');
+                row.className = 'day-row';
+                checkRowCompletion(row, d);
+
+                row.innerHTML = `
+                    <div class="day-num">
+                        ${day}
+                        <span>يوم</span>
+                    </div>
+                    <div class="work-times">
+                        <input type="time" class="time-input start-time" value="${d.start || ''}" aria-label="وقت البدء">
+                        <input type="time" class="time-input end-time" value="${d.end || ''}" aria-label="وقت الانتهاء">
+                    </div>
+                    <div class="work-total">${formatDuration(mins)}</div>
+                    <div class="prayers-group">
+                        <input type="checkbox" class="cb-box p-cb" data-idx="0" ${d.prayers[0] ? 'checked' : ''} aria-label="صلاة 1">
+                        <input type="checkbox" class="cb-box p-cb" data-idx="1" ${d.prayers[1] ? 'checked' : ''} aria-label="صلاة 2">
+                        <input type="checkbox" class="cb-box p-cb" data-idx="2" ${d.prayers[2] ? 'checked' : ''} aria-label="صلاة 3">
+                        <input type="checkbox" class="cb-box p-cb" data-idx="3" ${d.prayers[3] ? 'checked' : ''} aria-label="صلاة 4">
+                        <input type="checkbox" class="cb-box p-cb" data-idx="4" ${d.prayers[4] ? 'checked' : ''} aria-label="صلاة 5">
+                        <input type="checkbox" class="cb-box cb-bonus" ${d.bonus ? 'checked' : ''} aria-label="امتياز">
+                    </div>
+                    <div class="hifz-group">
+                        <input type="checkbox" class="cb-box cb-hifz" ${d.hifz ? 'checked' : ''} aria-label="الحفظ">
+                    </div>
+                    <div class="lang-group">
+                        <input type="checkbox" class="cb-box cb-lang" ${d.lang ? 'checked' : ''} aria-label="تعلم اللغة">
+                    </div>
+                `;
+
+                const startInput = row.querySelector('.start-time');
+                const endInput = row.querySelector('.end-time');
+                const totalBox = row.querySelector('.work-total');
+
+                const handleTimeChange = () => {
+                    savedData[day].start = startInput.value;
+                    savedData[day].end = endInput.value;
+                    const newMins = calculateMinutes(startInput.value, endInput.value);
+                    totalBox.textContent = formatDuration(newMins);
+                    checkRowCompletion(row, savedData[day]);
+                    persistData();
+                };
+
+                startInput.addEventListener('change', handleTimeChange);
+                endInput.addEventListener('change', handleTimeChange);
+
+                row.querySelectorAll('.p-cb').forEach(cb => {
+                    cb.addEventListener('change', () => {
+                        const idx = Number(cb.dataset.idx);
+                        savedData[day].prayers[idx] = cb.checked;
+                        checkRowCompletion(row, savedData[day]);
+                        persistData();
+                    });
+                });
+
+                const bonusCb = row.querySelector('.cb-bonus');
+                bonusCb.addEventListener('change', () => {
+                    savedData[day].bonus = bonusCb.checked;
+                    persistData();
+                });
+
+                const hifzCb = row.querySelector('.cb-hifz');
+                hifzCb.addEventListener('change', () => {
+                    savedData[day].hifz = hifzCb.checked;
+                    checkRowCompletion(row, savedData[day]);
+                    persistData();
+                });
+
+                const langCb = row.querySelector('.cb-lang');
+                langCb.addEventListener('change', () => {
+                    savedData[day].lang = langCb.checked;
+                    checkRowCompletion(row, savedData[day]);
+                    persistData();
+                });
+
+                fragment.appendChild(row);
+            }
+
+            container.appendChild(fragment);
+            updateGlobalSummary();
+        }
+
+        // ===== نسخ الكود كاملاً مع البيانات المدمجة داخله =====
+        function buildHtmlWithEmbeddedData() {
+            const safeJson = JSON.stringify(savedData).replace(/<\/script>/gi, '<\\/script>');
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            return fullHtml.replace(
+                /<script id="embedded-data-seed" type="application\/json">[\s\S]*?<\/script>/,
+                `<script id="embedded-data-seed" type="application/json">${safeJson}<\/script>`
+            );
+        }
+
+        async function copyTextToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+                return true;
+            }
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            return ok;
+        }
+
+        copyBtn.addEventListener('click', async () => {
+            showSavingIndicator('جاري النسخ...');
+            const htmlWithData = buildHtmlWithEmbeddedData();
+            try {
+                const ok = await copyTextToClipboard(htmlWithData);
+                if (!ok) throw new Error('Copy failed');
+                copyBtn.classList.add('copied');
+                copyIcon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+                showSavedAndHide('✓ تم نسخ الكود مع البيانات');
+                setTimeout(() => {
+                    copyBtn.classList.remove('copied');
+                    copyIcon.innerHTML = '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>';
+                }, 1400);
+            } catch (err) {
+                showSavedAndHide('تعذر النسخ في هذا المتصفح');
+            }
+        });
+
+        // ===== التهيئة وتحميل البيانات من أقوى مصدر متاح =====
+        async function initApp() {
+            const seedEl = document.getElementById('embedded-data-seed');
+            const embedded = seedEl ? safeParse(seedEl.textContent) : null;
+            const primary = safeParse(localStorage.getItem(PRIMARY_KEY));
+            const backup = safeParse(localStorage.getItem(BACKUP_KEY));
+            const idbData = await loadFromIndexedDB();
+
+            if (hasAnyEntries(primary)) {
+                savedData = primary;
+            } else if (hasAnyEntries(backup)) {
+                savedData = backup;
+            } else if (hasAnyEntries(idbData)) {
+                savedData = idbData;
+            } else if (hasAnyEntries(embedded)) {
+                savedData = embedded;
+            } else {
+                savedData = {};
+            }
+
+            renderDays();
+            saveToIndexedDB(savedData);
+            try {
+                const payload = JSON.stringify(savedData);
+                localStorage.setItem(PRIMARY_KEY, payload);
+                localStorage.setItem(BACKUP_KEY, payload);
+            } catch (e) {}
+        }
+
+        initApp();
+    </script>
 </body>
 </html>
-
-```
