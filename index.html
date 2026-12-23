@@ -359,7 +359,8 @@
         }
 
         /* نافذة الإحصائيات المنفصلة */
-        .stats-backdrop {
+        .stats-backdrop,
+        .confirm-backdrop {
             position: fixed;
             inset: 0;
             background-color: rgba(17, 24, 39, 0.45);
@@ -370,11 +371,17 @@
             z-index: 1000;
         }
 
-        .stats-backdrop.open {
+        .stats-backdrop.open,
+        .confirm-backdrop.open {
             display: flex;
         }
 
-        .stats-sheet {
+        .confirm-backdrop {
+            z-index: 1050;
+        }
+
+        .stats-sheet,
+        .confirm-sheet {
             width: 100%;
             max-width: 390px;
             background-color: #FFFFFF;
@@ -382,6 +389,56 @@
             border: 1px solid var(--border-color);
             padding: 16px;
             box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+        }
+
+        .confirm-sheet {
+            max-width: 320px;
+            text-align: center;
+        }
+
+        .confirm-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+
+        .confirm-message {
+            font-size: 13px;
+            color: var(--muted-text);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .confirm-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .confirm-btn {
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.15s ease;
+        }
+
+        .confirm-btn:active {
+            opacity: 0.85;
+        }
+
+        .confirm-btn.ok {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #FFFFFF;
+        }
+
+        .confirm-btn.cancel {
+            background-color: #F3F4F6;
+            color: var(--text-color);
         }
 
         .stats-header {
@@ -584,6 +641,18 @@
         </div>
     </div>
 
+    <!-- نافذة التأكيد عند الضغط على أي مربع -->
+    <div class="confirm-backdrop" id="confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="confirm-sheet">
+            <h2 class="confirm-title" id="confirm-title">تأكيد الاختيار</h2>
+            <p class="confirm-message" id="confirm-message">هل تريد تأكيد هذا التغيير؟</p>
+            <div class="confirm-actions">
+                <button class="confirm-btn ok" id="confirm-ok-btn" type="button">تأكيد</button>
+                <button class="confirm-btn cancel" id="confirm-cancel-btn" type="button">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
     <!-- علامة التحميل السفلية -->
     <div id="save-toast">
         <span class="toast-spinner"></span>
@@ -601,6 +670,7 @@
 
         let savedData = {};
         let hideToastTimer = null;
+        let pendingToggle = null;
 
         const container = document.getElementById('days-container');
         const headerStatus = document.getElementById('header-save-status');
@@ -615,6 +685,11 @@
         const extraStatsToggle = document.getElementById('extra-stats-toggle');
         const extraStatsPanel = document.getElementById('extra-stats-panel');
         const extraStatsArrow = document.getElementById('extra-stats-arrow');
+
+        const confirmBackdrop = document.getElementById('confirm-backdrop');
+        const confirmMessage = document.getElementById('confirm-message');
+        const confirmOkBtn = document.getElementById('confirm-ok-btn');
+        const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
 
         function setupAppMeta() {
             const canvas = document.createElement('canvas');
@@ -803,6 +878,45 @@
             }
         }
 
+        // ===== نافذة التأكيد =====
+        function requestConfirm(cb, day, label, onApply) {
+            const nextState = cb.checked;
+            pendingToggle = { cb, nextState, onApply };
+            const actionText = nextState ? 'تحديد' : 'إلغاء تحديد';
+            confirmMessage.textContent = `هل تريد ${actionText} «${label}» لليوم ${day}؟`;
+            confirmBackdrop.classList.add('open');
+        }
+
+        function closeConfirm() {
+            confirmBackdrop.classList.remove('open');
+            pendingToggle = null;
+        }
+
+        confirmOkBtn.addEventListener('click', () => {
+            if (!pendingToggle) return;
+            const { cb, nextState, onApply } = pendingToggle;
+            cb.checked = nextState;
+            onApply(nextState);
+            closeConfirm();
+        });
+
+        confirmCancelBtn.addEventListener('click', closeConfirm);
+        confirmBackdrop.addEventListener('click', (e) => {
+            if (e.target === confirmBackdrop) closeConfirm();
+        });
+
+        function attachConfirmedCheckbox(cb, day, label, onApply) {
+            cb.addEventListener('click', (e) => {
+                const nextState = cb.checked;
+                e.preventDefault();
+                cb.checked = !nextState;
+                pendingToggle = { cb, nextState, onApply };
+                const actionText = nextState ? 'تحديد' : 'إلغاء تحديد';
+                confirmMessage.textContent = `هل تريد ${actionText} «${label}» لليوم ${day}؟`;
+                confirmBackdrop.classList.add('open');
+            });
+        }
+
         function renderDays() {
             container.innerHTML = '';
             const fragment = document.createDocumentFragment();
@@ -855,44 +969,44 @@
                 `;
 
                 const workCb = row.querySelector('.cb-work');
-                workCb.addEventListener('change', () => {
-                    savedData[day].work = workCb.checked;
+                attachConfirmedCheckbox(workCb, day, 'العمل', (val) => {
+                    savedData[day].work = val;
                     checkRowCompletion(row, savedData[day]);
                     persistData();
                 });
 
                 const workoutCb = row.querySelector('.cb-workout');
-                workoutCb.addEventListener('change', () => {
-                    savedData[day].workout = workoutCb.checked;
+                attachConfirmedCheckbox(workoutCb, day, 'التمرين', (val) => {
+                    savedData[day].workout = val;
                     checkRowCompletion(row, savedData[day]);
                     persistData();
                 });
 
                 row.querySelectorAll('.p-cb').forEach(cb => {
-                    cb.addEventListener('change', () => {
-                        const idx = Number(cb.dataset.idx);
-                        savedData[day].prayers[idx] = cb.checked;
+                    const idx = Number(cb.dataset.idx);
+                    attachConfirmedCheckbox(cb, day, `الصلاة ${idx + 1}`, (val) => {
+                        savedData[day].prayers[idx] = val;
                         checkRowCompletion(row, savedData[day]);
                         persistData();
                     });
                 });
 
                 const bonusCb = row.querySelector('.cb-bonus');
-                bonusCb.addEventListener('change', () => {
-                    savedData[day].bonus = bonusCb.checked;
+                attachConfirmedCheckbox(bonusCb, day, 'امتياز', (val) => {
+                    savedData[day].bonus = val;
                     persistData();
                 });
 
                 const hifzCb = row.querySelector('.cb-hifz');
-                hifzCb.addEventListener('change', () => {
-                    savedData[day].hifz = hifzCb.checked;
+                attachConfirmedCheckbox(hifzCb, day, 'الحفظ', (val) => {
+                    savedData[day].hifz = val;
                     checkRowCompletion(row, savedData[day]);
                     persistData();
                 });
 
                 const langCb = row.querySelector('.cb-lang');
-                langCb.addEventListener('change', () => {
-                    savedData[day].lang = langCb.checked;
+                attachConfirmedCheckbox(langCb, day, 'تعلم اللغة', (val) => {
+                    savedData[day].lang = val;
                     checkRowCompletion(row, savedData[day]);
                     persistData();
                 });
