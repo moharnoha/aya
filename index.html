@@ -22,7 +22,7 @@
     --bonus-color: #F59E0B;
     --hifz-color: #8B5CF6;
     --workout-color: #0EA5E9;
-    --card-bg: #F9FAFB;
+    --card-bg: rgba(249, 250, 251, 0.88);
 }
 * {
     box-sizing: border-box;
@@ -31,18 +31,39 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-tap-highlight-color: transparent;
 }
-body {
+html, body {
+    min-height: 100%;
     background-color: var(--bg-color);
     color: var(--text-color);
+}
+body {
     padding-bottom: calc(40px + env(safe-area-inset-bottom));
     max-width: 480px;
     margin: 0 auto;
+    position: relative;
+}
+#app-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    opacity: 0.22;
+    pointer-events: none;
+}
+#app-bg-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.88) 100%);
+    pointer-events: none;
 }
 header {
     position: sticky;
     top: 0;
-    background-color: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(8px);
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border-color);
     padding: calc(10px + env(safe-area-inset-top)) 8px 10px;
     z-index: 100;
@@ -147,13 +168,14 @@ h1 {
     gap: 4px;
     align-items: center;
     background-color: var(--card-bg);
+    backdrop-filter: blur(4px);
     border: 1px solid var(--border-color);
     border-radius: 10px;
     padding: 8px 5px;
 }
 .day-row.completed-row {
     border-color: #A7F3D0;
-    background-color: #F0FDF4;
+    background-color: rgba(240, 253, 244, 0.92);
 }
 .day-num {
     font-size: 12px;
@@ -339,6 +361,22 @@ h1 {
 }
 .extra-stats-panel { margin-top: 8px; display: none; flex-direction: column; gap: 8px; }
 .extra-stats-panel.open { display: flex; }
+.bg-controls {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.bg-action-btn {
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background-color: #F9FAFB;
+    color: var(--text-color);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
 #save-toast {
     position: fixed;
     bottom: calc(18px + env(safe-area-inset-bottom));
@@ -372,6 +410,8 @@ h1 {
 </style>
 </head>
 <body>
+<div id="app-bg"></div>
+<div id="app-bg-overlay"></div>
 <header>
     <div class="header-top">
         <div class="title-group">
@@ -448,6 +488,11 @@ h1 {
                 <span class="stat-value" id="stat-bonus">0 يوم</span>
             </div>
         </div>
+        <div class="bg-controls">
+            <button class="bg-action-btn" id="bg-upload-btn" type="button">تغيير خلفية التطبيق</button>
+            <button class="bg-action-btn" id="bg-reset-btn" type="button">استعادة الخلفية</button>
+            <input type="file" id="bg-file-input" accept="image/*" style="display:none">
+        </div>
     </div>
 </div>
 <div class="confirm-backdrop" id="confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
@@ -465,19 +510,23 @@ h1 {
     <span id="toast-text">جاري الحفظ...</span>
 </div>
 <script id="embedded-data-seed" type="application/json">{}</script>
+<script id="embedded-bg-seed" type="application/json">""</script>
 <script>
 const TOTAL_DAYS = 400;
 const PRIMARY_KEY = 'tracker_400_days_data_v4';
 const BACKUP_KEY = 'tracker_400_days_backup_v4';
+const BG_KEY = 'tracker_400_days_bg_v1';
 const DB_NAME = 'Tracker400DB';
 const STORE_NAME = 'tracker_store';
 const PRAYER_STEPS = ['الصباح', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
 
 let savedData = {};
+let bgImageData = '';
 let hideToastTimer = null;
 let pendingAction = null;
 
 const container = document.getElementById('days-container');
+const appBg = document.getElementById('app-bg');
 const headerStatus = document.getElementById('header-save-status');
 const headerStatusText = document.getElementById('header-save-text');
 const saveToast = document.getElementById('save-toast');
@@ -494,8 +543,11 @@ const confirmBackdrop = document.getElementById('confirm-backdrop');
 const confirmMessage = document.getElementById('confirm-message');
 const confirmOkBtn = document.getElementById('confirm-ok-btn');
 const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+const bgUploadBtn = document.getElementById('bg-upload-btn');
+const bgResetBtn = document.getElementById('bg-reset-btn');
+const bgFileInput = document.getElementById('bg-file-input');
 
-function setupAppMeta() {
+function createDefaultIconDataUrl() {
     const canvas = document.createElement('canvas');
     canvas.width = 512;
     canvas.height = 512;
@@ -511,8 +563,11 @@ function setupAppMeta() {
     ctx.fillText('400', 256, 232);
     ctx.font = '600 68px -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.fillText('day', 256, 365);
+    return canvas.toDataURL('image/png');
+}
 
-    const iconDataUrl = canvas.toDataURL('image/png');
+function setupAppMeta(customIconUrl = '') {
+    const iconDataUrl = customIconUrl || createDefaultIconDataUrl();
     const appleLink = document.getElementById('apple-icon-link');
     if (appleLink) appleLink.href = iconDataUrl;
 
@@ -532,6 +587,17 @@ function setupAppMeta() {
     }
 }
 
+function applyBackground(src) {
+    bgImageData = src || '';
+    if (bgImageData) {
+        appBg.style.backgroundImage = `url("${bgImageData}")`;
+        setupAppMeta(bgImageData);
+    } else {
+        appBg.style.backgroundImage = 'none';
+        setupAppMeta('');
+    }
+}
+
 function openDB() {
     return new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject(new Error('IndexedDB not supported'));
@@ -545,7 +611,7 @@ function openDB() {
     });
 }
 
-async function saveToIndexedDB(dataObj) {
+async function saveToIndexedDB(dataObj, bgSrc) {
     try {
         const db = await openDB();
         return new Promise((resolve, reject) => {
@@ -553,6 +619,7 @@ async function saveToIndexedDB(dataObj) {
             const store = tx.objectStore(STORE_NAME);
             store.put(dataObj, 'main_data');
             store.put({ data: dataObj, updatedAt: new Date().toISOString() }, 'backup_data');
+            store.put(bgSrc || '', 'bg_image');
             tx.oncomplete = () => resolve(true);
             tx.onerror = (e) => reject(e.target.error);
         });
@@ -567,19 +634,28 @@ async function loadFromIndexedDB() {
         return new Promise((resolve) => {
             const tx = db.transaction(STORE_NAME, 'readonly');
             const store = tx.objectStore(STORE_NAME);
-            const req = store.get('main_data');
-            req.onsuccess = () => resolve(req.result || null);
-            req.onerror = () => resolve(null);
+            const dataReq = store.get('main_data');
+            const bgReq = store.get('bg_image');
+            let dataVal = null;
+            let bgVal = '';
+            let done = 0;
+            const finish = () => {
+                if (++done === 2) resolve({ data: dataVal, bg: bgVal || '' });
+            };
+            dataReq.onsuccess = () => { dataVal = dataReq.result || null; finish(); };
+            dataReq.onerror = finish;
+            bgReq.onsuccess = () => { bgVal = bgReq.result || ''; finish(); };
+            bgReq.onerror = finish;
         });
     } catch {
-        return null;
+        return { data: null, bg: '' };
     }
 }
 
 function safeParse(str) {
     try {
         const parsed = JSON.parse(str);
-        return (parsed && typeof parsed === 'object') ? parsed : null;
+        return parsed;
     } catch {
         return null;
     }
@@ -653,8 +729,10 @@ async function persistData() {
     try {
         localStorage.setItem(PRIMARY_KEY, payload);
         localStorage.setItem(BACKUP_KEY, payload);
+        if (bgImageData) localStorage.setItem(BG_KEY, bgImageData);
+        else localStorage.removeItem(BG_KEY);
     } catch {}
-    await saveToIndexedDB(savedData);
+    await saveToIndexedDB(savedData, bgImageData);
     setTimeout(() => showSavedAndHide(), 250);
 }
 
@@ -706,11 +784,7 @@ function updatePrayerBottleUI(bottle, stage) {
     const pct = (stage / 5) * 100;
     fill.style.width = `${pct}%`;
 
-    if (stage <= 0) {
-        label.textContent = PRAYER_STEPS[0];
-        count.textContent = '0/5';
-        bottle.classList.remove('complete');
-    } else if (stage < 5) {
+    if (stage < 5) {
         label.textContent = PRAYER_STEPS[stage];
         count.textContent = `${stage}/5`;
         bottle.classList.remove('complete');
@@ -831,6 +905,28 @@ function renderDays() {
     updateStatsValues();
 }
 
+bgUploadBtn.addEventListener('click', () => bgFileInput.click());
+bgFileInput.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+        const result = typeof ev.target.result === 'string' ? ev.target.result : '';
+        if (!result) return;
+        applyBackground(result);
+        await persistData();
+        showSavedAndHide('✓ تم تعيين الخلفية والأيقونة');
+    };
+    reader.readAsDataURL(file);
+    bgFileInput.value = '';
+});
+
+bgResetBtn.addEventListener('click', async () => {
+    applyBackground('');
+    await persistData();
+    showSavedAndHide('✓ تمت استعادة الخلفية');
+});
+
 function openStatsModal() {
     updateStatsValues();
     statsBackdrop.classList.add('open');
@@ -853,11 +949,17 @@ extraStatsToggle.addEventListener('click', () => {
 
 function buildHtmlWithEmbeddedData() {
     const safeJson = JSON.stringify(savedData).replace(/<\/script>/gi, '<\\/script>');
+    const safeBg = JSON.stringify(bgImageData || '').replace(/<\/script>/gi, '<\\/script>');
     const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-    return fullHtml.replace(
-        /<script id="embedded-data-seed" type="application\/json">[\s\S]*?<\/script>/,
-        `<script id="embedded-data-seed" type="application/json">${safeJson}<\/script>`
-    );
+    return fullHtml
+        .replace(
+            /<script id="embedded-data-seed" type="application\/json">[\s\S]*?<\/script>/,
+            `<script id="embedded-data-seed" type="application/json">${safeJson}<\/script>`
+        )
+        .replace(
+            /<script id="embedded-bg-seed" type="application\/json">[\s\S]*?<\/script>/,
+            `<script id="embedded-bg-seed" type="application/json">${safeBg}<\/script>`
+        );
 }
 
 async function copyTextToClipboard(text) {
@@ -885,7 +987,7 @@ copyBtn.addEventListener('click', async () => {
         if (!ok) throw new Error('Copy failed');
         copyBtn.classList.add('copied');
         copyIcon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
-        showSavedAndHide('✓ تم نسخ الكود مع البيانات');
+        showSavedAndHide('✓ تم نسخ الكود مع البيانات والخلفية');
         setTimeout(() => {
             copyBtn.classList.remove('copied');
             copyIcon.innerHTML = '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>';
@@ -896,25 +998,32 @@ copyBtn.addEventListener('click', async () => {
 });
 
 async function initApp() {
-    setupAppMeta();
     const seedEl = document.getElementById('embedded-data-seed');
+    const bgSeedEl = document.getElementById('embedded-bg-seed');
     const embedded = seedEl ? safeParse(seedEl.textContent) : null;
+    const embeddedBg = bgSeedEl ? safeParse(bgSeedEl.textContent) : '';
+
     const primary = safeParse(localStorage.getItem(PRIMARY_KEY));
     const backup = safeParse(localStorage.getItem(BACKUP_KEY));
-    const idbData = await loadFromIndexedDB();
+    const localBg = localStorage.getItem(BG_KEY) || '';
+    const idbResult = await loadFromIndexedDB();
 
     if (hasAnyEntries(primary)) savedData = primary;
     else if (hasAnyEntries(backup)) savedData = backup;
-    else if (hasAnyEntries(idbData)) savedData = idbData;
+    else if (hasAnyEntries(idbResult.data)) savedData = idbResult.data;
     else if (hasAnyEntries(embedded)) savedData = embedded;
     else savedData = {};
 
+    const chosenBg = localBg || idbResult.bg || (typeof embeddedBg === 'string' ? embeddedBg : '');
+    applyBackground(chosenBg);
+
     renderDays();
-    saveToIndexedDB(savedData);
+    saveToIndexedDB(savedData, bgImageData);
     try {
         const payload = JSON.stringify(savedData);
         localStorage.setItem(PRIMARY_KEY, payload);
         localStorage.setItem(BACKUP_KEY, payload);
+        if (bgImageData) localStorage.setItem(BG_KEY, bgImageData);
     } catch {}
 }
 
