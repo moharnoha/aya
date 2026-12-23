@@ -1,1121 +1,924 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>جدول الـ 400 يوم</title>
-
-    <!-- إعدادات تشغيل كتطبيق مستقل (إخفاء شريط المتصفح بعد الإضافة للشاشة الرئيسية) -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="400 يوم">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#FFFFFF">
-
-    <!-- أيقونة التطبيق لـ iPhone / iPad -->
-    <link rel="apple-touch-icon" id="apple-icon-link" href="">
-    <link rel="manifest" id="manifest-link" href="">
-
-    <style>
-        :root {
-            --bg-color: #FFFFFF;
-            --text-color: #111827;
-            --muted-text: #6B7280;
-            --border-color: #E5E7EB;
-            --primary-color: #0066CC;
-            --success-color: #10B981;
-            --bonus-color: #F59E0B;
-            --hifz-color: #8B5CF6;
-            --workout-color: #0EA5E9;
-            --card-bg: #F9FAFB;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            padding-bottom: calc(40px + env(safe-area-inset-bottom));
-            max-width: 480px;
-            margin: 0 auto;
-        }
-
-        /* رأس الصفحة الثابت */
-        header {
-            position: sticky;
-            top: 0;
-            background-color: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(8px);
-            border-bottom: 1px solid var(--border-color);
-            padding: calc(10px + env(safe-area-inset-top)) 8px 10px;
-            z-index: 100;
-        }
-
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-            padding: 0 2px;
-            gap: 6px;
-        }
-
-        .title-group {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            min-width: 0;
-        }
-
-        h1 {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--text-color);
-            white-space: nowrap;
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .icon-btn {
-            width: 30px;
-            height: 30px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            background-color: #FFFFFF;
-            color: var(--text-color);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            flex-shrink: 0;
-            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-        }
-
-        .icon-btn:active {
-            background-color: #F3F4F6;
-        }
-
-        .icon-btn.copied {
-            border-color: var(--success-color);
-            background-color: #ECFDF5;
-            color: var(--success-color);
-        }
-
-        .icon-btn.active {
-            border-color: var(--primary-color);
-            background-color: #EFF6FF;
-            color: var(--primary-color);
-        }
-
-        /* علامة التحميل والحفظ */
-        .save-indicator {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 10px;
-            font-weight: 600;
-            color: var(--primary-color);
-            background-color: #EFF6FF;
-            padding: 2px 7px;
-            border-radius: 12px;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s ease;
-        }
-
-        .save-indicator.visible {
-            opacity: 1;
-        }
-
-        .save-indicator.saved {
-            color: var(--success-color);
-            background-color: #ECFDF5;
-        }
-
-        .spinner {
-            width: 10px;
-            height: 10px;
-            border: 2px solid #BFDBFE;
-            border-top-color: var(--primary-color);
-            border-radius: 50%;
-            animation: spin 0.6s linear infinite;
-        }
-
-        .save-indicator.saved .spinner {
-            display: none;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* عناوين الأعمدة */
-        .columns-header {
-            display: grid;
-            grid-template-columns: 34px 36px 36px 1fr 30px 30px;
-            gap: 4px;
-            font-size: 10px;
-            font-weight: 600;
-            color: var(--muted-text);
-            text-align: center;
-            align-items: center;
-        }
-
-        .columns-header .work-label {
-            color: var(--primary-color);
-        }
-
-        .columns-header .workout-label {
-            color: var(--workout-color);
-        }
-
-        .columns-header .prayer-head {
-            display: flex;
-            justify-content: space-between;
-            padding: 0 2px;
-        }
-
-        .columns-header .bonus-label {
-            color: var(--bonus-color);
-            margin-right: 4px;
-        }
-
-        .columns-header .hifz-label {
-            color: var(--hifz-color);
-        }
-
-        /* قائمة الأيام */
-        #days-container {
-            padding: 8px 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .day-row {
-            display: grid;
-            grid-template-columns: 34px 36px 36px 1fr 30px 30px;
-            gap: 4px;
-            align-items: center;
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 8px 5px;
-        }
-
-        .day-row.completed-row {
-            border-color: #A7F3D0;
-            background-color: #F0FDF4;
-        }
-
-        .day-num {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-color);
-            text-align: center;
-            line-height: 1.2;
-        }
-
-        .day-num span {
-            display: block;
-            font-size: 9px;
-            font-weight: 400;
-            color: var(--muted-text);
-        }
-
-        /* مربعات الصلاة + مربع الامتياز */
-        .prayers-group {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 3px;
-        }
-
-        .cb-box {
-            width: 16px;
-            height: 16px;
-            appearance: none;
-            -webkit-appearance: none;
-            border: 1.5px solid #9CA3AF;
-            border-radius: 4px;
-            background-color: #FFFFFF;
-            cursor: pointer;
-            position: relative;
-            flex-shrink: 0;
-            transition: all 0.15s ease;
-        }
-
-        .cb-box:checked {
-            background-color: var(--success-color);
-            border-color: var(--success-color);
-        }
-
-        .cb-box:checked::after {
-            content: "✓";
-            position: absolute;
-            color: white;
-            font-size: 11px;
-            font-weight: bold;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-        }
-
-        /* مربع العمل */
-        .work-group {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .cb-work {
-            width: 20px;
-            height: 20px;
-            border-color: var(--primary-color);
-            border-radius: 6px;
-        }
-
-        .cb-work:checked {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-        }
-
-        /* مربع التمرين */
-        .workout-group {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .cb-workout {
-            width: 20px;
-            height: 20px;
-            border-color: var(--workout-color);
-            border-radius: 6px;
-        }
-
-        .cb-workout:checked {
-            background-color: var(--workout-color);
-            border-color: var(--workout-color);
-        }
-
-        /* إبعاد مربع الامتياز قليلاً */
-        .cb-bonus {
-            margin-right: 6px;
-            border-color: var(--bonus-color);
-        }
-
-        .cb-bonus:checked {
-            background-color: var(--bonus-color);
-            border-color: var(--bonus-color);
-        }
-
-        /* مربع الحفظ */
-        .hifz-group {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .cb-hifz {
-            width: 20px;
-            height: 20px;
-            border-color: var(--hifz-color);
-            border-radius: 6px;
-        }
-
-        .cb-hifz:checked {
-            background-color: var(--hifz-color);
-            border-color: var(--hifz-color);
-        }
-
-        /* مربع تعلم اللغة */
-        .lang-group {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .cb-lang {
-            width: 20px;
-            height: 20px;
-            border-color: var(--primary-color);
-            border-radius: 6px;
-        }
-
-        .cb-lang:checked {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-        }
-
-        /* نافذة الإحصائيات المنفصلة */
-        .stats-backdrop,
-        .confirm-backdrop {
-            position: fixed;
-            inset: 0;
-            background-color: rgba(17, 24, 39, 0.45);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            z-index: 1000;
-        }
-
-        .stats-backdrop.open,
-        .confirm-backdrop.open {
-            display: flex;
-        }
-
-        .confirm-backdrop {
-            z-index: 1050;
-        }
-
-        .stats-sheet,
-        .confirm-sheet {
-            width: 100%;
-            max-width: 390px;
-            background-color: #FFFFFF;
-            border-radius: 16px;
-            border: 1px solid var(--border-color);
-            padding: 16px;
-            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
-        }
-
-        .confirm-sheet {
-            max-width: 320px;
-            text-align: center;
-        }
-
-        .confirm-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--text-color);
-            margin-bottom: 8px;
-        }
-
-        .confirm-message {
-            font-size: 13px;
-            color: var(--muted-text);
-            margin-bottom: 16px;
-            line-height: 1.5;
-        }
-
-        .confirm-actions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-
-        .confirm-btn {
-            height: 40px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: opacity 0.15s ease;
-        }
-
-        .confirm-btn:active {
-            opacity: 0.85;
-        }
-
-        .confirm-btn.ok {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            color: #FFFFFF;
-        }
-
-        .confirm-btn.cancel {
-            background-color: #F3F4F6;
-            color: var(--text-color);
-        }
-
-        .stats-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-
-        .stats-header h2 {
-            font-size: 15px;
-            font-weight: 700;
-        }
-
-        .stats-close {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            background-color: #F9FAFB;
-            color: var(--text-color);
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .stats-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .stat-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 10px 12px;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .stat-value {
-            color: var(--primary-color);
-            font-weight: 700;
-        }
-
-        .extra-stats-toggle {
-            margin-top: 12px;
-            width: 100%;
-            padding: 9px 12px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-            background-color: #F9FAFB;
-            color: var(--text-color);
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .extra-stats-panel {
-            margin-top: 8px;
-            display: none;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .extra-stats-panel.open {
-            display: flex;
-        }
-
-        /* إشعار عائم للحفظ والنسخ */
-        #save-toast {
-            position: fixed;
-            bottom: calc(18px + env(safe-area-inset-bottom));
-            left: 50%;
-            transform: translateX(-50%) translateY(20px);
-            background-color: #111827;
-            color: #FFFFFF;
-            padding: 8px 16px;
-            border-radius: 24px;
-            font-size: 12px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s ease, transform 0.2s ease;
-            z-index: 1100;
-        }
-
-        #save-toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        #save-toast .toast-spinner {
-            width: 14px;
-            height: 14px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-top-color: #FFFFFF;
-            border-radius: 50%;
-            animation: spin 0.6s linear infinite;
-        }
-
-        #save-toast.done .toast-spinner {
-            display: none;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>400 day</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="400 day">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="apple-touch-icon" id="apple-icon-link" href="">
+<link rel="manifest" id="manifest-link" href="">
+<style>
+:root {
+    --bg-color: #FFFFFF;
+    --text-color: #111827;
+    --muted-text: #6B7280;
+    --border-color: #E5E7EB;
+    --primary-color: #0066CC;
+    --success-color: #10B981;
+    --bonus-color: #F59E0B;
+    --hifz-color: #8B5CF6;
+    --workout-color: #0EA5E9;
+    --card-bg: #F9FAFB;
+}
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+    max-width: 480px;
+    margin: 0 auto;
+}
+header {
+    position: sticky;
+    top: 0;
+    background-color: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-color);
+    padding: calc(10px + env(safe-area-inset-top)) 8px 10px;
+    z-index: 100;
+}
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 0 2px;
+    gap: 6px;
+}
+.title-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+h1 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-color);
+    white-space: nowrap;
+}
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.icon-btn {
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: #FFFFFF;
+    color: var(--text-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.icon-btn:active { background-color: #F3F4F6; }
+.icon-btn.copied { border-color: var(--success-color); background-color: #ECFDF5; color: var(--success-color); }
+.icon-btn.active { border-color: var(--primary-color); background-color: #EFF6FF; color: var(--primary-color); }
+.save-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--primary-color);
+    background-color: #EFF6FF;
+    padding: 2px 7px;
+    border-radius: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+.save-indicator.visible { opacity: 1; }
+.save-indicator.saved { color: var(--success-color); background-color: #ECFDF5; }
+.spinner {
+    width: 10px;
+    height: 10px;
+    border: 2px solid #BFDBFE;
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+.save-indicator.saved .spinner { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.columns-header {
+    display: grid;
+    grid-template-columns: 34px 36px 36px 1fr 34px 34px;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted-text);
+    text-align: center;
+    align-items: center;
+}
+.columns-header .work-label { color: var(--primary-color); }
+.columns-header .workout-label { color: var(--workout-color); }
+.columns-header .prayer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+}
+.columns-header .bonus-label { color: var(--bonus-color); }
+.columns-header .hifz-label { color: var(--hifz-color); }
+#days-container {
+    padding: 8px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.day-row {
+    display: grid;
+    grid-template-columns: 34px 36px 36px 1fr 34px 34px;
+    gap: 4px;
+    align-items: center;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 8px 5px;
+}
+.day-row.completed-row {
+    border-color: #A7F3D0;
+    background-color: #F0FDF4;
+}
+.day-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-color);
+    text-align: center;
+    line-height: 1.2;
+}
+.day-num span {
+    display: block;
+    font-size: 9px;
+    font-weight: 400;
+    color: var(--muted-text);
+}
+.cb-box {
+    width: 20px;
+    height: 20px;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 1.5px solid #9CA3AF;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+.cb-box:checked::after {
+    content: "✓";
+    position: absolute;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+.work-group, .workout-group, .hifz-group, .lang-group {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.cb-work { border-color: var(--primary-color); }
+.cb-work:checked { background-color: var(--primary-color); border-color: var(--primary-color); }
+.cb-workout { border-color: var(--workout-color); }
+.cb-workout:checked { background-color: var(--workout-color); border-color: var(--workout-color); }
+.cb-hifz { border-color: var(--hifz-color); }
+.cb-hifz:checked { background-color: var(--hifz-color); border-color: var(--hifz-color); }
+.cb-lang { border-color: var(--primary-color); }
+.cb-lang:checked { background-color: var(--primary-color); border-color: var(--primary-color); }
+.prayers-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 2px;
+}
+.prayer-bottle {
+    position: relative;
+    flex: 1;
+    min-width: 68px;
+    height: 28px;
+    border: 1.5px solid var(--success-color);
+    border-radius: 9px;
+    background-color: #FFFFFF;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #065F46;
+}
+.prayer-fill {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 0%;
+    background: linear-gradient(90deg, #34D399, #10B981);
+    transition: width 0.25s ease;
+    z-index: 0;
+}
+.prayer-bottle.complete .prayer-fill {
+    background: linear-gradient(90deg, #10B981, #059669);
+}
+.prayer-label, .prayer-count {
+    position: relative;
+    z-index: 1;
+    white-space: nowrap;
+}
+.prayer-bottle.complete .prayer-label,
+.prayer-bottle.complete .prayer-count {
+    color: #FFFFFF;
+}
+.cb-bonus {
+    width: 22px;
+    height: 22px;
+    margin-right: 4px;
+    border-color: var(--bonus-color);
+}
+.cb-bonus:checked { background-color: var(--bonus-color); border-color: var(--bonus-color); }
+.stats-backdrop,
+.confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(17, 24, 39, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+}
+.stats-backdrop.open,
+.confirm-backdrop.open { display: flex; }
+.confirm-backdrop { z-index: 1050; }
+.stats-sheet,
+.confirm-sheet {
+    width: 100%;
+    max-width: 390px;
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    padding: 16px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+}
+.confirm-sheet { max-width: 320px; text-align: center; }
+.confirm-title { font-size: 15px; font-weight: 700; color: var(--text-color); margin-bottom: 8px; }
+.confirm-message { font-size: 13px; color: var(--muted-text); margin-bottom: 16px; line-height: 1.5; }
+.confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.confirm-btn {
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.confirm-btn.ok { background-color: var(--primary-color); border-color: var(--primary-color); color: #FFFFFF; }
+.confirm-btn.cancel { background-color: #F3F4F6; color: var(--text-color); }
+.stats-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.stats-header h2 { font-size: 15px; font-weight: 700; }
+.stats-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background-color: #F9FAFB;
+    color: var(--text-color);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.stats-list { display: flex; flex-direction: column; gap: 8px; }
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.stat-value { color: var(--primary-color); font-weight: 700; }
+.extra-stats-toggle {
+    margin-top: 12px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background-color: #F9FAFB;
+    color: var(--text-color);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.extra-stats-panel { margin-top: 8px; display: none; flex-direction: column; gap: 8px; }
+.extra-stats-panel.open { display: flex; }
+#save-toast {
+    position: fixed;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background-color: #111827;
+    color: #FFFFFF;
+    padding: 8px 16px;
+    border-radius: 24px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 1100;
+}
+#save-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#save-toast .toast-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #FFFFFF;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+#save-toast.done .toast-spinner { display: none; }
+</style>
 </head>
 <body>
-
-    <header>
-        <div class="header-top">
-            <div class="title-group">
-                <h1>جدول الـ 400 يوم</h1>
-                <div class="save-indicator" id="header-save-status">
-                    <span class="spinner"></span>
-                    <span id="header-save-text">جاري الحفظ...</span>
-                </div>
-            </div>
-            <div class="header-right">
-                <button class="icon-btn" id="stats-btn" type="button" aria-label="إحصائيات التمرين والحفظ واللغة" title="إحصائيات التمرين والحفظ واللغة">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="20" x2="18" y2="10"></line>
-                        <line x1="12" y1="20" x2="12" y2="4"></line>
-                        <line x1="6" y1="20" x2="6" y2="14"></line>
-                    </svg>
-                </button>
-                <button class="icon-btn" id="copy-code-btn" type="button" aria-label="نسخ الكود مع البيانات" title="نسخ الكود مع البيانات">
-                    <svg id="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                    </svg>
-                </button>
+<header>
+    <div class="header-top">
+        <div class="title-group">
+            <h1>400 day</h1>
+            <div class="save-indicator" id="header-save-status">
+                <span class="spinner"></span>
+                <span id="header-save-text">جاري الحفظ...</span>
             </div>
         </div>
-        <div class="columns-header">
-            <div>اليوم</div>
-            <div class="work-label">عمل</div>
-            <div class="workout-label">تمرين</div>
-            <div class="prayer-head">
-                <span>الصلاة (5)</span>
-                <span class="bonus-label">امتياز</span>
-            </div>
-            <div class="hifz-label">حفظ</div>
-            <div>لغة</div>
-        </div>
-    </header>
-
-    <div id="days-container"></div>
-
-    <!-- نافذة الإحصائيات: الأولى للتمرين والحفظ واللغة فقط، والثانية منفصلة للعمل والصلوات -->
-    <div class="stats-backdrop" id="stats-backdrop" role="dialog" aria-modal="true" aria-labelledby="stats-title">
-        <div class="stats-sheet">
-            <div class="stats-header">
-                <h2 id="stats-title">مجموع الأيام</h2>
-                <button class="stats-close" id="stats-close" type="button" aria-label="إغلاق">✕</button>
-            </div>
-            <div class="stats-list">
-                <div class="stat-item">
-                    <span>أيام التمرين</span>
-                    <span class="stat-value" id="stat-workout">0 يوم</span>
-                </div>
-                <div class="stat-item">
-                    <span>أيام تعلم اللغة</span>
-                    <span class="stat-value" id="stat-lang">0 يوم</span>
-                </div>
-                <div class="stat-item">
-                    <span>أيام الحفظ</span>
-                    <span class="stat-value" id="stat-hifz">0 يوم</span>
-                </div>
-            </div>
-
-            <button class="extra-stats-toggle" id="extra-stats-toggle" type="button" aria-expanded="false">
-                <span>قائمة العمل والصلوات (منفصلة)</span>
-                <span id="extra-stats-arrow">+</span>
+        <div class="header-right">
+            <button class="icon-btn" id="stats-btn" type="button" aria-label="الإحصائيات" title="الإحصائيات">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
             </button>
-            <div class="extra-stats-panel" id="extra-stats-panel">
-                <div class="stat-item">
-                    <span>أيام العمل</span>
-                    <span class="stat-value" id="stat-work">0 يوم</span>
-                </div>
-                <div class="stat-item">
-                    <span>مجموع الصلوات المؤداة</span>
-                    <span class="stat-value" id="stat-prayers">0 صلاة</span>
-                </div>
-                <div class="stat-item">
-                    <span>أيام الامتياز</span>
-                    <span class="stat-value" id="stat-bonus">0 يوم</span>
-                </div>
+            <button class="icon-btn" id="copy-code-btn" type="button" aria-label="نسخ الكود مع البيانات" title="نسخ الكود مع البيانات">
+                <svg id="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div class="columns-header">
+        <div>اليوم</div>
+        <div class="work-label">العمل</div>
+        <div class="workout-label">التمرين</div>
+        <div class="prayer-head">
+            <span>الصلوات</span>
+            <span class="bonus-label">الفجر</span>
+        </div>
+        <div class="hifz-label">حفاض</div>
+        <div>اللغة</div>
+    </div>
+</header>
+<div id="days-container"></div>
+<div class="stats-backdrop" id="stats-backdrop" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+    <div class="stats-sheet">
+        <div class="stats-header">
+            <h2 id="stats-title">مجموع الأيام</h2>
+            <button class="stats-close" id="stats-close" type="button" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="stats-list">
+            <div class="stat-item">
+                <span>أيام التمرين</span>
+                <span class="stat-value" id="stat-workout">0 يوم</span>
+            </div>
+            <div class="stat-item">
+                <span>أيام اللغة</span>
+                <span class="stat-value" id="stat-lang">0 يوم</span>
+            </div>
+            <div class="stat-item">
+                <span>أيام الحفاض</span>
+                <span class="stat-value" id="stat-hifz">0 يوم</span>
+            </div>
+        </div>
+        <button class="extra-stats-toggle" id="extra-stats-toggle" type="button" aria-expanded="false">
+            <span>العمل والصلوات (منفصلة)</span>
+            <span id="extra-stats-arrow">+</span>
+        </button>
+        <div class="extra-stats-panel" id="extra-stats-panel">
+            <div class="stat-item">
+                <span>أيام العمل</span>
+                <span class="stat-value" id="stat-work">0 يوم</span>
+            </div>
+            <div class="stat-item">
+                <span>مهام الصلوات المكتملة</span>
+                <span class="stat-value" id="stat-prayers">0 مهمة</span>
+            </div>
+            <div class="stat-item">
+                <span>أيام الفجر</span>
+                <span class="stat-value" id="stat-bonus">0 يوم</span>
             </div>
         </div>
     </div>
-
-    <!-- نافذة التأكيد عند الضغط على أي مربع -->
-    <div class="confirm-backdrop" id="confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-        <div class="confirm-sheet">
-            <h2 class="confirm-title" id="confirm-title">تأكيد الاختيار</h2>
-            <p class="confirm-message" id="confirm-message">هل تريد تأكيد هذا التغيير؟</p>
-            <div class="confirm-actions">
-                <button class="confirm-btn ok" id="confirm-ok-btn" type="button">تأكيد</button>
-                <button class="confirm-btn cancel" id="confirm-cancel-btn" type="button">إلغاء</button>
-            </div>
+</div>
+<div class="confirm-backdrop" id="confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="confirm-sheet">
+        <h2 class="confirm-title" id="confirm-title">تأكيد الاختيار</h2>
+        <p class="confirm-message" id="confirm-message">هل تريد تأكيد هذا التغيير؟</p>
+        <div class="confirm-actions">
+            <button class="confirm-btn ok" id="confirm-ok-btn" type="button">تأكيد</button>
+            <button class="confirm-btn cancel" id="confirm-cancel-btn" type="button">إلغاء</button>
         </div>
     </div>
+</div>
+<div id="save-toast">
+    <span class="toast-spinner"></span>
+    <span id="toast-text">جاري الحفظ...</span>
+</div>
+<script id="embedded-data-seed" type="application/json">{}</script>
+<script>
+const TOTAL_DAYS = 400;
+const PRIMARY_KEY = 'tracker_400_days_data_v4';
+const BACKUP_KEY = 'tracker_400_days_backup_v4';
+const DB_NAME = 'Tracker400DB';
+const STORE_NAME = 'tracker_store';
+const PRAYER_STEPS = ['الصباح', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
 
-    <!-- علامة التحميل السفلية -->
-    <div id="save-toast">
-        <span class="toast-spinner"></span>
-        <span id="toast-text">جاري الحفظ...</span>
-    </div>
+let savedData = {};
+let hideToastTimer = null;
+let pendingAction = null;
 
-    <script id="embedded-data-seed" type="application/json">{}</script>
+const container = document.getElementById('days-container');
+const headerStatus = document.getElementById('header-save-status');
+const headerStatusText = document.getElementById('header-save-text');
+const saveToast = document.getElementById('save-toast');
+const toastText = document.getElementById('toast-text');
+const copyBtn = document.getElementById('copy-code-btn');
+const copyIcon = document.getElementById('copy-icon');
+const statsBtn = document.getElementById('stats-btn');
+const statsBackdrop = document.getElementById('stats-backdrop');
+const statsClose = document.getElementById('stats-close');
+const extraStatsToggle = document.getElementById('extra-stats-toggle');
+const extraStatsPanel = document.getElementById('extra-stats-panel');
+const extraStatsArrow = document.getElementById('extra-stats-arrow');
+const confirmBackdrop = document.getElementById('confirm-backdrop');
+const confirmMessage = document.getElementById('confirm-message');
+const confirmOkBtn = document.getElementById('confirm-ok-btn');
+const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
 
-    <script>
-        const TOTAL_DAYS = 400;
-        const PRIMARY_KEY = 'tracker_400_days_data_v3';
-        const BACKUP_KEY = 'tracker_400_days_backup_v3';
-        const DB_NAME = 'Tracker400DB';
-        const STORE_NAME = 'tracker_store';
+function setupAppMeta() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0066CC';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 512, 512, 112);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 165px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('400', 256, 232);
+    ctx.font = '600 68px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('day', 256, 365);
 
-        let savedData = {};
-        let hideToastTimer = null;
-        let pendingToggle = null;
+    const iconDataUrl = canvas.toDataURL('image/png');
+    const appleLink = document.getElementById('apple-icon-link');
+    if (appleLink) appleLink.href = iconDataUrl;
 
-        const container = document.getElementById('days-container');
-        const headerStatus = document.getElementById('header-save-status');
-        const headerStatusText = document.getElementById('header-save-text');
-        const saveToast = document.getElementById('save-toast');
-        const toastText = document.getElementById('toast-text');
-        const copyBtn = document.getElementById('copy-code-btn');
-        const copyIcon = document.getElementById('copy-icon');
-        const statsBtn = document.getElementById('stats-btn');
-        const statsBackdrop = document.getElementById('stats-backdrop');
-        const statsClose = document.getElementById('stats-close');
-        const extraStatsToggle = document.getElementById('extra-stats-toggle');
-        const extraStatsPanel = document.getElementById('extra-stats-panel');
-        const extraStatsArrow = document.getElementById('extra-stats-arrow');
+    const manifest = {
+        name: '400 day',
+        short_name: '400 day',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        background_color: '#FFFFFF',
+        theme_color: '#FFFFFF',
+        icons: [{ src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
+    };
+    const manifestLink = document.getElementById('manifest-link');
+    if (manifestLink) {
+        manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+    }
+}
 
-        const confirmBackdrop = document.getElementById('confirm-backdrop');
-        const confirmMessage = document.getElementById('confirm-message');
-        const confirmOkBtn = document.getElementById('confirm-ok-btn');
-        const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+function openDB() {
+    return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB not supported'));
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        request.onsuccess = (e) => resolve(e.target.result);
+        request.onerror = (e) => reject(e.target.error);
+    });
+}
 
-        function setupAppMeta() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 512;
-            canvas.height = 512;
-            const ctx = canvas.getContext('2d');
+async function saveToIndexedDB(dataObj) {
+    try {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            store.put(dataObj, 'main_data');
+            store.put({ data: dataObj, updatedAt: new Date().toISOString() }, 'backup_data');
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = (e) => reject(e.target.error);
+        });
+    } catch {
+        return false;
+    }
+}
 
-            ctx.fillStyle = '#0066CC';
-            ctx.beginPath();
-            ctx.roundRect(0, 0, 512, 512, 112);
-            ctx.fill();
+async function loadFromIndexedDB() {
+    try {
+        const db = await openDB();
+        return new Promise((resolve) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.get('main_data');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+        });
+    } catch {
+        return null;
+    }
+}
 
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = 'bold 165px -apple-system, BlinkMacSystemFont, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('400', 256, 232);
+function safeParse(str) {
+    try {
+        const parsed = JSON.parse(str);
+        return (parsed && typeof parsed === 'object') ? parsed : null;
+    } catch {
+        return null;
+    }
+}
 
-            ctx.font = '600 68px -apple-system, BlinkMacSystemFont, sans-serif';
-            ctx.fillText('يوم', 256, 365);
+function hasAnyEntries(obj) {
+    return Boolean(obj && typeof obj === 'object' && Object.keys(obj).length > 0);
+}
 
-            const iconDataUrl = canvas.toDataURL('image/png');
-            const appleLink = document.getElementById('apple-icon-link');
-            if (appleLink) appleLink.href = iconDataUrl;
+function showSavingIndicator(msg = 'جاري الحفظ...') {
+    clearTimeout(hideToastTimer);
+    headerStatus.classList.remove('saved');
+    headerStatus.classList.add('visible');
+    headerStatusText.textContent = msg;
+    saveToast.classList.remove('done');
+    saveToast.classList.add('show');
+    toastText.textContent = msg;
+}
 
-            const manifest = {
-                name: 'جدول الـ 400 يوم',
-                short_name: '400 يوم',
-                start_url: './',
-                scope: './',
-                display: 'standalone',
-                background_color: '#FFFFFF',
-                theme_color: '#FFFFFF',
-                icons: [
-                    { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                ]
+function showSavedAndHide(msg = '✓ تم حفظ البيانات') {
+    headerStatus.classList.add('saved');
+    headerStatusText.textContent = '✓ تم الحفظ';
+    saveToast.classList.add('done');
+    toastText.textContent = msg;
+    hideToastTimer = setTimeout(() => {
+        headerStatus.classList.remove('visible');
+        saveToast.classList.remove('show');
+    }, 900);
+}
+
+function getPrayerStage(dayData) {
+    const raw = Number(dayData && dayData.prayerStage);
+    if (Number.isFinite(raw) && raw >= 0 && raw <= 5) return Math.floor(raw);
+    if (Array.isArray(dayData && dayData.prayers)) {
+        return dayData.prayers.filter(Boolean).length;
+    }
+    return 0;
+}
+
+function updateStatsValues() {
+    let workoutDays = 0;
+    let langDays = 0;
+    let hifzDays = 0;
+    let workDays = 0;
+    let completedPrayerTasks = 0;
+    let bonusDays = 0;
+
+    for (let day = 1; day <= TOTAL_DAYS; day++) {
+        const d = savedData[day];
+        if (!d) continue;
+        if (d.workout) workoutDays++;
+        if (d.lang) langDays++;
+        if (d.hifz) hifzDays++;
+        if (d.work) workDays++;
+        if (d.bonus) bonusDays++;
+        if (getPrayerStage(d) >= 5) completedPrayerTasks++;
+    }
+
+    document.getElementById('stat-workout').textContent = `${workoutDays} يوم`;
+    document.getElementById('stat-lang').textContent = `${langDays} يوم`;
+    document.getElementById('stat-hifz').textContent = `${hifzDays} يوم`;
+    document.getElementById('stat-work').textContent = `${workDays} يوم`;
+    document.getElementById('stat-prayers').textContent = `${completedPrayerTasks} مهمة`;
+    document.getElementById('stat-bonus').textContent = `${bonusDays} يوم`;
+}
+
+async function persistData() {
+    showSavingIndicator();
+    updateStatsValues();
+    const payload = JSON.stringify(savedData);
+    try {
+        localStorage.setItem(PRIMARY_KEY, payload);
+        localStorage.setItem(BACKUP_KEY, payload);
+    } catch {}
+    await saveToIndexedDB(savedData);
+    setTimeout(() => showSavedAndHide(), 250);
+}
+
+function checkRowCompletion(row, dayData) {
+    const prayerDone = getPrayerStage(dayData) >= 5;
+    if (prayerDone && dayData.work && dayData.workout && dayData.hifz && dayData.lang) {
+        row.classList.add('completed-row');
+    } else {
+        row.classList.remove('completed-row');
+    }
+}
+
+function closeConfirm() {
+    confirmBackdrop.classList.remove('open');
+    pendingAction = null;
+}
+
+confirmOkBtn.addEventListener('click', () => {
+    if (!pendingAction) return;
+    pendingAction.apply();
+    closeConfirm();
+});
+confirmCancelBtn.addEventListener('click', closeConfirm);
+confirmBackdrop.addEventListener('click', (e) => {
+    if (e.target === confirmBackdrop) closeConfirm();
+});
+
+function attachConfirmedCheckbox(cb, day, label, onApply) {
+    cb.addEventListener('click', (e) => {
+        const nextState = cb.checked;
+        e.preventDefault();
+        cb.checked = !nextState;
+        const actionText = nextState ? 'تحديد' : 'إلغاء تحديد';
+        confirmMessage.textContent = `هل تريد ${actionText} «${label}» لليوم ${day}؟`;
+        pendingAction = {
+            apply: () => {
+                cb.checked = nextState;
+                onApply(nextState);
+            }
+        };
+        confirmBackdrop.classList.add('open');
+    });
+}
+
+function updatePrayerBottleUI(bottle, stage) {
+    const fill = bottle.querySelector('.prayer-fill');
+    const label = bottle.querySelector('.prayer-label');
+    const count = bottle.querySelector('.prayer-count');
+    const pct = (stage / 5) * 100;
+    fill.style.width = `${pct}%`;
+
+    if (stage <= 0) {
+        label.textContent = PRAYER_STEPS[0];
+        count.textContent = '0/5';
+        bottle.classList.remove('complete');
+    } else if (stage < 5) {
+        label.textContent = PRAYER_STEPS[stage];
+        count.textContent = `${stage}/5`;
+        bottle.classList.remove('complete');
+    } else {
+        label.textContent = 'مكتملة';
+        count.textContent = '1/1';
+        bottle.classList.add('complete');
+    }
+}
+
+function renderDays() {
+    container.innerHTML = '';
+    const fragment = document.createDocumentFragment();
+
+    for (let day = 1; day <= TOTAL_DAYS; day++) {
+        if (!savedData[day]) {
+            savedData[day] = {
+                work: false,
+                workout: false,
+                prayerStage: 0,
+                bonus: false,
+                hifz: false,
+                lang: false
             };
-
-            const manifestLink = document.getElementById('manifest-link');
-            if (manifestLink) {
-                manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-            }
         }
+        const d = savedData[day];
+        const stage = getPrayerStage(d);
+        d.prayerStage = stage;
 
-        function openDB() {
-            return new Promise((resolve, reject) => {
-                if (!window.indexedDB) {
-                    reject(new Error('IndexedDB not supported'));
-                    return;
-                }
-                const request = indexedDB.open(DB_NAME, 1);
-                request.onupgradeneeded = (e) => {
-                    const db = e.target.result;
-                    if (!db.objectStoreNames.contains(STORE_NAME)) {
-                        db.createObjectStore(STORE_NAME);
-                    }
-                };
-                request.onsuccess = (e) => resolve(e.target.result);
-                request.onerror = (e) => reject(e.target.error);
-            });
-        }
+        const row = document.createElement('div');
+        row.className = 'day-row';
+        checkRowCompletion(row, d);
 
-        async function saveToIndexedDB(dataObj) {
-            try {
-                const db = await openDB();
-                return new Promise((resolve, reject) => {
-                    const tx = db.transaction(STORE_NAME, 'readwrite');
-                    const store = tx.objectStore(STORE_NAME);
-                    store.put(dataObj, 'main_data');
-                    store.put({
-                        data: dataObj,
-                        updatedAt: new Date().toISOString()
-                    }, 'backup_data');
-                    tx.oncomplete = () => resolve(true);
-                    tx.onerror = (e) => reject(e.target.error);
-                });
-            } catch (err) {
-                return false;
-            }
-        }
+        row.innerHTML = `
+            <div class="day-num">${day}<span>يوم</span></div>
+            <div class="work-group"><input type="checkbox" class="cb-box cb-work" ${d.work ? 'checked' : ''} aria-label="العمل"></div>
+            <div class="workout-group"><input type="checkbox" class="cb-box cb-workout" ${d.workout ? 'checked' : ''} aria-label="التمرين"></div>
+            <div class="prayers-group">
+                <button type="button" class="prayer-bottle ${stage >= 5 ? 'complete' : ''}" aria-label="مهمة الصلوات">
+                    <span class="prayer-fill" style="width:${(stage / 5) * 100}%"></span>
+                    <span class="prayer-label">${stage >= 5 ? 'مكتملة' : PRAYER_STEPS[stage]}</span>
+                    <span class="prayer-count">${stage >= 5 ? '1/1' : `${stage}/5`}</span>
+                </button>
+                <input type="checkbox" class="cb-box cb-bonus" ${d.bonus ? 'checked' : ''} aria-label="الفجر">
+            </div>
+            <div class="hifz-group"><input type="checkbox" class="cb-box cb-hifz" ${d.hifz ? 'checked' : ''} aria-label="حفاض"></div>
+            <div class="lang-group"><input type="checkbox" class="cb-box cb-lang" ${d.lang ? 'checked' : ''} aria-label="اللغة"></div>
+        `;
 
-        async function loadFromIndexedDB() {
-            try {
-                const db = await openDB();
-                return new Promise((resolve) => {
-                    const tx = db.transaction(STORE_NAME, 'readonly');
-                    const store = tx.objectStore(STORE_NAME);
-                    const req = store.get('main_data');
-                    req.onsuccess = () => resolve(req.result || null);
-                    req.onerror = () => resolve(null);
-                });
-            } catch (err) {
-                return null;
-            }
-        }
-
-        function safeParse(str) {
-            try {
-                const parsed = JSON.parse(str);
-                return (parsed && typeof parsed === 'object') ? parsed : null;
-            } catch {
-                return null;
-            }
-        }
-
-        function hasAnyEntries(obj) {
-            return Boolean(obj && typeof obj === 'object' && Object.keys(obj).length > 0);
-        }
-
-        function showSavingIndicator(msg = 'جاري الحفظ...') {
-            clearTimeout(hideToastTimer);
-            headerStatus.classList.remove('saved');
-            headerStatus.classList.add('visible');
-            headerStatusText.textContent = msg;
-
-            saveToast.classList.remove('done');
-            saveToast.classList.add('show');
-            toastText.textContent = msg;
-        }
-
-        function showSavedAndHide(msg = '✓ تم حفظ البيانات') {
-            headerStatus.classList.add('saved');
-            headerStatusText.textContent = '✓ تم الحفظ';
-
-            saveToast.classList.add('done');
-            toastText.textContent = msg;
-
-            hideToastTimer = setTimeout(() => {
-                headerStatus.classList.remove('visible');
-                saveToast.classList.remove('show');
-            }, 900);
-        }
-
-        function updateStatsValues() {
-            let workoutDays = 0;
-            let langDays = 0;
-            let hifzDays = 0;
-            let workDays = 0;
-            let prayersCount = 0;
-            let bonusDays = 0;
-
-            for (let day = 1; day <= TOTAL_DAYS; day++) {
-                const d = savedData[day];
-                if (!d) continue;
-                if (d.workout) workoutDays++;
-                if (d.lang) langDays++;
-                if (d.hifz) hifzDays++;
-                if (d.work) workDays++;
-                if (d.bonus) bonusDays++;
-                if (Array.isArray(d.prayers)) {
-                    prayersCount += d.prayers.filter(Boolean).length;
-                }
-            }
-
-            document.getElementById('stat-workout').textContent = `${workoutDays} يوم`;
-            document.getElementById('stat-lang').textContent = `${langDays} يوم`;
-            document.getElementById('stat-hifz').textContent = `${hifzDays} يوم`;
-            document.getElementById('stat-work').textContent = `${workDays} يوم`;
-            document.getElementById('stat-prayers').textContent = `${prayersCount} صلاة`;
-            document.getElementById('stat-bonus').textContent = `${bonusDays} يوم`;
-        }
-
-        async function persistData() {
-            showSavingIndicator();
-            updateStatsValues();
-
-            const payload = JSON.stringify(savedData);
-            try {
-                localStorage.setItem(PRIMARY_KEY, payload);
-                localStorage.setItem(BACKUP_KEY, payload);
-            } catch (e) {}
-
-            await saveToIndexedDB(savedData);
-
-            setTimeout(() => {
-                showSavedAndHide();
-            }, 250);
-        }
-
-        function checkRowCompletion(row, dayData) {
-            const allPrayers = Array.isArray(dayData.prayers) && dayData.prayers.every(Boolean);
-            if (allPrayers && dayData.work && dayData.workout && dayData.hifz && dayData.lang) {
-                row.classList.add('completed-row');
-            } else {
-                row.classList.remove('completed-row');
-            }
-        }
-
-        // ===== نافذة التأكيد =====
-        function requestConfirm(cb, day, label, onApply) {
-            const nextState = cb.checked;
-            pendingToggle = { cb, nextState, onApply };
-            const actionText = nextState ? 'تحديد' : 'إلغاء تحديد';
-            confirmMessage.textContent = `هل تريد ${actionText} «${label}» لليوم ${day}؟`;
-            confirmBackdrop.classList.add('open');
-        }
-
-        function closeConfirm() {
-            confirmBackdrop.classList.remove('open');
-            pendingToggle = null;
-        }
-
-        confirmOkBtn.addEventListener('click', () => {
-            if (!pendingToggle) return;
-            const { cb, nextState, onApply } = pendingToggle;
-            cb.checked = nextState;
-            onApply(nextState);
-            closeConfirm();
+        const workCb = row.querySelector('.cb-work');
+        attachConfirmedCheckbox(workCb, day, 'العمل', (val) => {
+            savedData[day].work = val;
+            checkRowCompletion(row, savedData[day]);
+            persistData();
         });
 
-        confirmCancelBtn.addEventListener('click', closeConfirm);
-        confirmBackdrop.addEventListener('click', (e) => {
-            if (e.target === confirmBackdrop) closeConfirm();
+        const workoutCb = row.querySelector('.cb-workout');
+        attachConfirmedCheckbox(workoutCb, day, 'التمرين', (val) => {
+            savedData[day].workout = val;
+            checkRowCompletion(row, savedData[day]);
+            persistData();
         });
 
-        function attachConfirmedCheckbox(cb, day, label, onApply) {
-            cb.addEventListener('click', (e) => {
-                const nextState = cb.checked;
-                e.preventDefault();
-                cb.checked = !nextState;
-                pendingToggle = { cb, nextState, onApply };
-                const actionText = nextState ? 'تحديد' : 'إلغاء تحديد';
-                confirmMessage.textContent = `هل تريد ${actionText} «${label}» لليوم ${day}؟`;
-                confirmBackdrop.classList.add('open');
-            });
-        }
-
-        function renderDays() {
-            container.innerHTML = '';
-            const fragment = document.createDocumentFragment();
-
-            for (let day = 1; day <= TOTAL_DAYS; day++) {
-                if (!savedData[day]) {
-                    savedData[day] = {
-                        work: false,
-                        workout: false,
-                        prayers: [false, false, false, false, false],
-                        bonus: false,
-                        hifz: false,
-                        lang: false
-                    };
-                }
-                const d = savedData[day];
-                if (!Array.isArray(d.prayers)) {
-                    d.prayers = [false, false, false, false, false];
-                }
-
-                const row = document.createElement('div');
-                row.className = 'day-row';
-                checkRowCompletion(row, d);
-
-                row.innerHTML = `
-                    <div class="day-num">
-                        ${day}
-                        <span>يوم</span>
-                    </div>
-                    <div class="work-group">
-                        <input type="checkbox" class="cb-box cb-work" ${d.work ? 'checked' : ''} aria-label="العمل">
-                    </div>
-                    <div class="workout-group">
-                        <input type="checkbox" class="cb-box cb-workout" ${d.workout ? 'checked' : ''} aria-label="التمرين">
-                    </div>
-                    <div class="prayers-group">
-                        <input type="checkbox" class="cb-box p-cb" data-idx="0" ${d.prayers[0] ? 'checked' : ''} aria-label="صلاة 1">
-                        <input type="checkbox" class="cb-box p-cb" data-idx="1" ${d.prayers[1] ? 'checked' : ''} aria-label="صلاة 2">
-                        <input type="checkbox" class="cb-box p-cb" data-idx="2" ${d.prayers[2] ? 'checked' : ''} aria-label="صلاة 3">
-                        <input type="checkbox" class="cb-box p-cb" data-idx="3" ${d.prayers[3] ? 'checked' : ''} aria-label="صلاة 4">
-                        <input type="checkbox" class="cb-box p-cb" data-idx="4" ${d.prayers[4] ? 'checked' : ''} aria-label="صلاة 5">
-                        <input type="checkbox" class="cb-box cb-bonus" ${d.bonus ? 'checked' : ''} aria-label="امتياز">
-                    </div>
-                    <div class="hifz-group">
-                        <input type="checkbox" class="cb-box cb-hifz" ${d.hifz ? 'checked' : ''} aria-label="الحفظ">
-                    </div>
-                    <div class="lang-group">
-                        <input type="checkbox" class="cb-box cb-lang" ${d.lang ? 'checked' : ''} aria-label="تعلم اللغة">
-                    </div>
-                `;
-
-                const workCb = row.querySelector('.cb-work');
-                attachConfirmedCheckbox(workCb, day, 'العمل', (val) => {
-                    savedData[day].work = val;
-                    checkRowCompletion(row, savedData[day]);
-                    persistData();
-                });
-
-                const workoutCb = row.querySelector('.cb-workout');
-                attachConfirmedCheckbox(workoutCb, day, 'التمرين', (val) => {
-                    savedData[day].workout = val;
-                    checkRowCompletion(row, savedData[day]);
-                    persistData();
-                });
-
-                row.querySelectorAll('.p-cb').forEach(cb => {
-                    const idx = Number(cb.dataset.idx);
-                    attachConfirmedCheckbox(cb, day, `الصلاة ${idx + 1}`, (val) => {
-                        savedData[day].prayers[idx] = val;
+        const bottle = row.querySelector('.prayer-bottle');
+        bottle.addEventListener('click', () => {
+            const current = getPrayerStage(savedData[day]);
+            if (current < 5) {
+                const next = current + 1;
+                const stepName = PRAYER_STEPS[current];
+                const extraMsg = next === 5 ? ' وستكتمل مهمة الصلوات (1)' : '';
+                confirmMessage.textContent = `هل تريد تأكيد «${stepName}» لليوم ${day}${extraMsg}؟`;
+                pendingAction = {
+                    apply: () => {
+                        savedData[day].prayerStage = next;
+                        updatePrayerBottleUI(bottle, next);
                         checkRowCompletion(row, savedData[day]);
                         persistData();
-                    });
-                });
-
-                const bonusCb = row.querySelector('.cb-bonus');
-                attachConfirmedCheckbox(bonusCb, day, 'امتياز', (val) => {
-                    savedData[day].bonus = val;
-                    persistData();
-                });
-
-                const hifzCb = row.querySelector('.cb-hifz');
-                attachConfirmedCheckbox(hifzCb, day, 'الحفظ', (val) => {
-                    savedData[day].hifz = val;
-                    checkRowCompletion(row, savedData[day]);
-                    persistData();
-                });
-
-                const langCb = row.querySelector('.cb-lang');
-                attachConfirmedCheckbox(langCb, day, 'تعلم اللغة', (val) => {
-                    savedData[day].lang = val;
-                    checkRowCompletion(row, savedData[day]);
-                    persistData();
-                });
-
-                fragment.appendChild(row);
-            }
-
-            container.appendChild(fragment);
-            updateStatsValues();
-        }
-
-        function openStatsModal() {
-            updateStatsValues();
-            statsBackdrop.classList.add('open');
-            statsBtn.classList.add('active');
-        }
-
-        function closeStatsModal() {
-            statsBackdrop.classList.remove('open');
-            statsBtn.classList.remove('active');
-        }
-
-        statsBtn.addEventListener('click', openStatsModal);
-        statsClose.addEventListener('click', closeStatsModal);
-        statsBackdrop.addEventListener('click', (e) => {
-            if (e.target === statsBackdrop) closeStatsModal();
-        });
-
-        extraStatsToggle.addEventListener('click', () => {
-            const isOpen = extraStatsPanel.classList.toggle('open');
-            extraStatsToggle.setAttribute('aria-expanded', String(isOpen));
-            extraStatsArrow.textContent = isOpen ? '−' : '+';
-        });
-
-        function buildHtmlWithEmbeddedData() {
-            const safeJson = JSON.stringify(savedData).replace(/<\/script>/gi, '<\\/script>');
-            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-            return fullHtml.replace(
-                /<script id="embedded-data-seed" type="application\/json">[\s\S]*?<\/script>/,
-                `<script id="embedded-data-seed" type="application/json">${safeJson}<\/script>`
-            );
-        }
-
-        async function copyTextToClipboard(text) {
-            if (navigator.clipboard && window.isSecureContext) {
-                await navigator.clipboard.writeText(text);
-                return true;
-            }
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.focus();
-            ta.select();
-            const ok = document.execCommand('copy');
-            document.body.removeChild(ta);
-            return ok;
-        }
-
-        copyBtn.addEventListener('click', async () => {
-            showSavingIndicator('جاري النسخ...');
-            const htmlWithData = buildHtmlWithEmbeddedData();
-            try {
-                const ok = await copyTextToClipboard(htmlWithData);
-                if (!ok) throw new Error('Copy failed');
-                copyBtn.classList.add('copied');
-                copyIcon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
-                showSavedAndHide('✓ تم نسخ الكود مع البيانات');
-                setTimeout(() => {
-                    copyBtn.classList.remove('copied');
-                    copyIcon.innerHTML = '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>';
-                }, 1400);
-            } catch (err) {
-                showSavedAndHide('تعذر النسخ في هذا المتصفح');
-            }
-        });
-
-        async function initApp() {
-            setupAppMeta();
-
-            const seedEl = document.getElementById('embedded-data-seed');
-            const embedded = seedEl ? safeParse(seedEl.textContent) : null;
-            const primary = safeParse(localStorage.getItem(PRIMARY_KEY));
-            const backup = safeParse(localStorage.getItem(BACKUP_KEY));
-            const idbData = await loadFromIndexedDB();
-
-            if (hasAnyEntries(primary)) {
-                savedData = primary;
-            } else if (hasAnyEntries(backup)) {
-                savedData = backup;
-            } else if (hasAnyEntries(idbData)) {
-                savedData = idbData;
-            } else if (hasAnyEntries(embedded)) {
-                savedData = embedded;
+                    }
+                };
             } else {
-                savedData = {};
+                confirmMessage.textContent = `هل تريد إعادة ضبط مهمة الصلوات لليوم ${day} إلى البداية؟`;
+                pendingAction = {
+                    apply: () => {
+                        savedData[day].prayerStage = 0;
+                        updatePrayerBottleUI(bottle, 0);
+                        checkRowCompletion(row, savedData[day]);
+                        persistData();
+                    }
+                };
             }
+            confirmBackdrop.classList.add('open');
+        });
 
-            renderDays();
-            saveToIndexedDB(savedData);
-            try {
-                const payload = JSON.stringify(savedData);
-                localStorage.setItem(PRIMARY_KEY, payload);
-                localStorage.setItem(BACKUP_KEY, payload);
-            } catch (e) {}
-        }
+        const bonusCb = row.querySelector('.cb-bonus');
+        attachConfirmedCheckbox(bonusCb, day, 'الفجر', (val) => {
+            savedData[day].bonus = val;
+            persistData();
+        });
 
-        initApp();
-    </script>
+        const hifzCb = row.querySelector('.cb-hifz');
+        attachConfirmedCheckbox(hifzCb, day, 'حفاض', (val) => {
+            savedData[day].hifz = val;
+            checkRowCompletion(row, savedData[day]);
+            persistData();
+        });
+
+        const langCb = row.querySelector('.cb-lang');
+        attachConfirmedCheckbox(langCb, day, 'اللغة', (val) => {
+            savedData[day].lang = val;
+            checkRowCompletion(row, savedData[day]);
+            persistData();
+        });
+
+        fragment.appendChild(row);
+    }
+
+    container.appendChild(fragment);
+    updateStatsValues();
+}
+
+function openStatsModal() {
+    updateStatsValues();
+    statsBackdrop.classList.add('open');
+    statsBtn.classList.add('active');
+}
+function closeStatsModal() {
+    statsBackdrop.classList.remove('open');
+    statsBtn.classList.remove('active');
+}
+statsBtn.addEventListener('click', openStatsModal);
+statsClose.addEventListener('click', closeStatsModal);
+statsBackdrop.addEventListener('click', (e) => {
+    if (e.target === statsBackdrop) closeStatsModal();
+});
+extraStatsToggle.addEventListener('click', () => {
+    const isOpen = extraStatsPanel.classList.toggle('open');
+    extraStatsToggle.setAttribute('aria-expanded', String(isOpen));
+    extraStatsArrow.textContent = isOpen ? '−' : '+';
+});
+
+function buildHtmlWithEmbeddedData() {
+    const safeJson = JSON.stringify(savedData).replace(/<\/script>/gi, '<\\/script>');
+    const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    return fullHtml.replace(
+        /<script id="embedded-data-seed" type="application\/json">[\s\S]*?<\/script>/,
+        `<script id="embedded-data-seed" type="application/json">${safeJson}<\/script>`
+    );
+}
+
+async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+}
+
+copyBtn.addEventListener('click', async () => {
+    showSavingIndicator('جاري النسخ...');
+    const htmlWithData = buildHtmlWithEmbeddedData();
+    try {
+        const ok = await copyTextToClipboard(htmlWithData);
+        if (!ok) throw new Error('Copy failed');
+        copyBtn.classList.add('copied');
+        copyIcon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+        showSavedAndHide('✓ تم نسخ الكود مع البيانات');
+        setTimeout(() => {
+            copyBtn.classList.remove('copied');
+            copyIcon.innerHTML = '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>';
+        }, 1400);
+    } catch {
+        showSavedAndHide('تعذر النسخ في هذا المتصفح');
+    }
+});
+
+async function initApp() {
+    setupAppMeta();
+    const seedEl = document.getElementById('embedded-data-seed');
+    const embedded = seedEl ? safeParse(seedEl.textContent) : null;
+    const primary = safeParse(localStorage.getItem(PRIMARY_KEY));
+    const backup = safeParse(localStorage.getItem(BACKUP_KEY));
+    const idbData = await loadFromIndexedDB();
+
+    if (hasAnyEntries(primary)) savedData = primary;
+    else if (hasAnyEntries(backup)) savedData = backup;
+    else if (hasAnyEntries(idbData)) savedData = idbData;
+    else if (hasAnyEntries(embedded)) savedData = embedded;
+    else savedData = {};
+
+    renderDays();
+    saveToIndexedDB(savedData);
+    try {
+        const payload = JSON.stringify(savedData);
+        localStorage.setItem(PRIMARY_KEY, payload);
+        localStorage.setItem(BACKUP_KEY, payload);
+    } catch {}
+}
+
+initApp();
+</script>
 </body>
 </html>
