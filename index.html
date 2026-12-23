@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>400 day</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="400 day">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FFFFFF">
@@ -31,9 +31,6 @@
     padding: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-tap-highlight-color: transparent;
-}
-html, body {
-    min-height: 100dvh;
 }
 body {
     background-color: var(--bg-color);
@@ -571,26 +568,15 @@ function setupAppMeta() {
         if (appleLink) appleLink.href = iconDataUrl;
         if (thumbEl) thumbEl.src = iconDataUrl;
 
-        const basePath = window.location.pathname.endsWith('/')
-            ? window.location.pathname
-            : window.location.pathname.replace(/[^/]*$/, '');
-        const startUrl = window.location.origin + basePath;
-
         const manifest = {
             name: '400 day',
             short_name: '400 day',
-            id: startUrl,
-            start_url: startUrl,
-            scope: startUrl,
+            start_url: window.location.pathname || './',
+            scope: './',
             display: 'standalone',
-            display_override: ['standalone', 'fullscreen'],
-            orientation: 'portrait',
             background_color: '#FFFFFF',
             theme_color: '#FFFFFF',
-            icons: [
-                { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any' },
-                { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
-            ]
+            icons: [{ src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
         };
         const manifestLink = document.getElementById('manifest-link');
         if (manifestLink) {
@@ -598,24 +584,6 @@ function setupAppMeta() {
         }
     };
     img.src = svgUrl;
-}
-
-function registerStandaloneWorker() {
-    if (!('serviceWorker' in navigator)) return;
-    if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') return;
-    const swCode = `
-        self.addEventListener('install', (e) => { self.skipWaiting(); });
-        self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
-        self.addEventListener('fetch', (e) => {
-            if (e.request.method !== 'GET') return;
-            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-        });
-    `;
-    try {
-        const blob = new Blob([swCode], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(blob);
-        navigator.serviceWorker.register(swUrl, { scope: './' }).catch(() => {});
-    } catch {}
 }
 
 function openDB() {
@@ -981,9 +949,20 @@ copyBtn.addEventListener('click', async () => {
     }
 });
 
+function registerStandaloneServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    const swCode = `
+        self.addEventListener('install', (e) => { self.skipWaiting(); });
+        self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+    `;
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl, { scope: './' }).catch(() => {});
+}
+
 async function initApp() {
     setupAppMeta();
-    registerStandaloneWorker();
+    registerStandaloneServiceWorker();
     const seedEl = document.getElementById('embedded-data-seed');
     const embedded = seedEl ? safeParse(seedEl.textContent) : null;
     const primary = safeParse(localStorage.getItem(PRIMARY_KEY));
