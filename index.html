@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>400 day</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="400 day">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="icon" id="favicon-link" type="image/svg+xml" href="">
-<link rel="apple-touch-icon" id="apple-icon-link" href="">
-<link rel="manifest" id="manifest-link" href="">
+<link rel="icon" id="favicon-link" type="image/svg+xml" href="./icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" id="apple-icon-link" href="./icon-180.png">
+<link rel="manifest" id="manifest-link" href="./manifest.webmanifest">
 <style>
 :root {
     --bg-color: #FFFFFF;
@@ -398,7 +398,7 @@ h1 {
 <header>
     <div class="header-top">
         <div class="title-group">
-            <img class="app-thumb" id="app-thumb" alt="400 day">
+            <img class="app-thumb" id="app-thumb" src="./icon-180.png" alt="400 day">
             <h1>400 day</h1>
             <div class="save-indicator" id="header-save-status">
                 <span class="spinner"></span>
@@ -549,41 +549,22 @@ function setupAppMeta() {
     if (bgEl) bgEl.style.backgroundImage = `url("${svgUrl}")`;
 
     const thumbEl = document.getElementById('app-thumb');
-    if (thumbEl) thumbEl.src = svgUrl;
+    if (thumbEl) thumbEl.src = './icon-180.png';
 
     const faviconLink = document.getElementById('favicon-link');
-    if (faviconLink) faviconLink.href = svgUrl;
+    if (faviconLink) faviconLink.href = './icon-512.png';
 
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
-    const ctx = canvas.getContext('2d');
+    const appleLink = document.getElementById('apple-icon-link');
+    if (appleLink) appleLink.href = './icon-180.png';
 
-    const img = new Image();
-    img.onload = () => {
-        ctx.clearRect(0, 0, 512, 512);
-        ctx.drawImage(img, 0, 0, 512, 512);
-        const iconDataUrl = canvas.toDataURL('image/png');
-        const appleLink = document.getElementById('apple-icon-link');
-        if (appleLink) appleLink.href = iconDataUrl;
-        if (thumbEl) thumbEl.src = iconDataUrl;
+    const manifestLink = document.getElementById('manifest-link');
+    if (manifestLink) manifestLink.href = './manifest.webmanifest';
 
-        const manifest = {
-            name: '400 day',
-            short_name: '400 day',
-            start_url: window.location.pathname || './',
-            scope: './',
-            display: 'standalone',
-            background_color: '#FFFFFF',
-            theme_color: '#FFFFFF',
-            icons: [{ src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
-        };
-        const manifestLink = document.getElementById('manifest-link');
-        if (manifestLink) {
-            manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-        }
-    };
-    img.src = svgUrl;
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        });
+    }
 }
 
 function openDB() {
@@ -949,20 +930,8 @@ copyBtn.addEventListener('click', async () => {
     }
 });
 
-function registerStandaloneServiceWorker() {
-    if (!('serviceWorker' in navigator)) return;
-    const swCode = `
-        self.addEventListener('install', (e) => { self.skipWaiting(); });
-        self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
-    `;
-    const blob = new Blob([swCode], { type: 'application/javascript' });
-    const swUrl = URL.createObjectURL(blob);
-    navigator.serviceWorker.register(swUrl, { scope: './' }).catch(() => {});
-}
-
 async function initApp() {
     setupAppMeta();
-    registerStandaloneServiceWorker();
     const seedEl = document.getElementById('embedded-data-seed');
     const embedded = seedEl ? safeParse(seedEl.textContent) : null;
     const primary = safeParse(localStorage.getItem(PRIMARY_KEY));
