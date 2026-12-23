@@ -26,7 +26,7 @@
             --success-color: #10B981;
             --bonus-color: #F59E0B;
             --hifz-color: #8B5CF6;
-            --workout-color: #EA580C;
+            --workout-color: #0EA5E9;
             --card-bg: #F9FAFB;
         }
 
@@ -41,7 +41,7 @@
         body {
             background-color: var(--bg-color);
             color: var(--text-color);
-            padding-bottom: calc(48px + env(safe-area-inset-bottom));
+            padding-bottom: calc(40px + env(safe-area-inset-bottom));
             max-width: 480px;
             margin: 0 auto;
         }
@@ -87,8 +87,8 @@
         }
 
         .icon-btn {
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
             border: 1px solid var(--border-color);
             border-radius: 8px;
             background-color: #FFFFFF;
@@ -105,17 +105,16 @@
             background-color: #F3F4F6;
         }
 
-        .icon-btn.copied,
-        .icon-btn.active {
-            border-color: var(--primary-color);
-            background-color: #EFF6FF;
-            color: var(--primary-color);
-        }
-
         .icon-btn.copied {
             border-color: var(--success-color);
             background-color: #ECFDF5;
             color: var(--success-color);
+        }
+
+        .icon-btn.active {
+            border-color: var(--primary-color);
+            background-color: #EFF6FF;
+            color: var(--primary-color);
         }
 
         /* علامة التحميل والحفظ */
@@ -163,8 +162,8 @@
         /* عناوين الأعمدة */
         .columns-header {
             display: grid;
-            grid-template-columns: 36px 34px 1fr 34px 34px 34px;
-            gap: 6px;
+            grid-template-columns: 34px 36px 36px 1fr 30px 30px;
+            gap: 4px;
             font-size: 10px;
             font-weight: 600;
             color: var(--muted-text);
@@ -172,19 +171,23 @@
             align-items: center;
         }
 
-        .columns-header .prayer-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 4px;
-        }
-
-        .columns-header .bonus-label {
-            color: var(--bonus-color);
+        .columns-header .work-label {
+            color: var(--primary-color);
         }
 
         .columns-header .workout-label {
             color: var(--workout-color);
+        }
+
+        .columns-header .prayer-head {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 2px;
+        }
+
+        .columns-header .bonus-label {
+            color: var(--bonus-color);
+            margin-right: 4px;
         }
 
         .columns-header .hifz-label {
@@ -201,13 +204,13 @@
 
         .day-row {
             display: grid;
-            grid-template-columns: 36px 34px 1fr 34px 34px 34px;
-            gap: 6px;
+            grid-template-columns: 34px 36px 36px 1fr 30px 30px;
+            gap: 4px;
             align-items: center;
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 10px;
-            padding: 10px 6px;
+            padding: 8px 5px;
         }
 
         .day-row.completed-row {
@@ -230,28 +233,21 @@
             color: var(--muted-text);
         }
 
-        .cell-center {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
         /* مربعات الصلاة + مربع الامتياز */
         .prayers-group {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            padding: 0 4px;
-            gap: 4px;
+            justify-content: center;
+            gap: 3px;
         }
 
         .cb-box {
-            width: 19px;
-            height: 19px;
+            width: 16px;
+            height: 16px;
             appearance: none;
             -webkit-appearance: none;
             border: 1.5px solid #9CA3AF;
-            border-radius: 5px;
+            border-radius: 4px;
             background-color: #FFFFFF;
             cursor: pointer;
             position: relative;
@@ -268,16 +264,23 @@
             content: "✓";
             position: absolute;
             color: white;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: bold;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
         }
 
+        /* مربع العمل */
+        .work-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
         .cb-work {
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             border-color: var(--primary-color);
             border-radius: 6px;
         }
@@ -287,20 +290,16 @@
             border-color: var(--primary-color);
         }
 
-        /* إبعاد مربع الامتياز قليلاً */
-        .cb-bonus {
-            margin-right: 10px;
-            border-color: var(--bonus-color);
-        }
-
-        .cb-bonus:checked {
-            background-color: var(--bonus-color);
-            border-color: var(--bonus-color);
+        /* مربع التمرين */
+        .workout-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
         .cb-workout {
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             border-color: var(--workout-color);
             border-radius: 6px;
         }
@@ -310,9 +309,27 @@
             border-color: var(--workout-color);
         }
 
+        /* إبعاد مربع الامتياز قليلاً */
+        .cb-bonus {
+            margin-right: 6px;
+            border-color: var(--bonus-color);
+        }
+
+        .cb-bonus:checked {
+            background-color: var(--bonus-color);
+            border-color: var(--bonus-color);
+        }
+
+        /* مربع الحفظ */
+        .hifz-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
         .cb-hifz {
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             border-color: var(--hifz-color);
             border-radius: 6px;
         }
@@ -322,23 +339,30 @@
             border-color: var(--hifz-color);
         }
 
+        /* مربع تعلم اللغة */
+        .lang-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
         .cb-lang {
-            width: 22px;
-            height: 22px;
-            border-color: #0F766E;
+            width: 20px;
+            height: 20px;
+            border-color: var(--primary-color);
             border-radius: 6px;
         }
 
         .cb-lang:checked {
-            background-color: #0F766E;
-            border-color: #0F766E;
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
         }
 
-        /* نافذة الإحصائيات عند لمس الأيقونة */
+        /* نافذة الإحصائيات المنفصلة */
         .stats-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(17, 24, 39, 0.35);
+            background-color: rgba(17, 24, 39, 0.45);
             display: none;
             align-items: center;
             justify-content: center;
@@ -350,80 +374,88 @@
             display: flex;
         }
 
-        .stats-card {
+        .stats-sheet {
             width: 100%;
-            max-width: 360px;
-            background: #FFFFFF;
-            border: 1px solid var(--border-color);
+            max-width: 390px;
+            background-color: #FFFFFF;
             border-radius: 16px;
+            border: 1px solid var(--border-color);
             padding: 16px;
-            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
         }
 
-        .stats-head {
+        .stats-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 12px;
         }
 
-        .stats-head h2 {
+        .stats-header h2 {
             font-size: 15px;
             font-weight: 700;
         }
 
         .stats-close {
-            border: none;
-            background: #F3F4F6;
-            color: #374151;
             width: 28px;
             height: 28px;
             border-radius: 8px;
-            font-size: 15px;
+            border: 1px solid var(--border-color);
+            background-color: #F9FAFB;
+            color: var(--text-color);
+            font-size: 14px;
             font-weight: 700;
             cursor: pointer;
         }
 
-        .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 10px;
+        .stats-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
         .stat-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: var(--card-bg);
+            background-color: var(--card-bg);
             border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 12px 14px;
+            border-radius: 10px;
+            padding: 10px 12px;
             font-size: 13px;
             font-weight: 600;
         }
 
         .stat-value {
-            font-size: 15px;
-            font-weight: 800;
-            padding: 3px 10px;
-            border-radius: 999px;
-            background: #EFF6FF;
             color: var(--primary-color);
+            font-weight: 700;
         }
 
-        .stat-value.workout {
-            background: #FFF7ED;
-            color: var(--workout-color);
+        .extra-stats-toggle {
+            margin-top: 12px;
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: #F9FAFB;
+            color: var(--text-color);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
-        .stat-value.lang {
-            background: #F0FDFA;
-            color: #0F766E;
+        .extra-stats-panel {
+            margin-top: 8px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
         }
 
-        .stat-value.hifz {
-            background: #F5F3FF;
-            color: var(--hifz-color);
+        .extra-stats-panel.open {
+            display: flex;
         }
 
         /* إشعار عائم للحفظ والنسخ */
@@ -445,7 +477,7 @@
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.2s ease, transform 0.2s ease;
-            z-index: 999;
+            z-index: 1100;
         }
 
         #save-toast.show {
@@ -479,7 +511,7 @@
                 </div>
             </div>
             <div class="header-right">
-                <button class="icon-btn" id="stats-btn" type="button" aria-label="مجموع الأيام" title="مجموع الأيام">
+                <button class="icon-btn" id="stats-btn" type="button" aria-label="إحصائيات التمرين والحفظ واللغة" title="إحصائيات التمرين والحفظ واللغة">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="18" y1="20" x2="18" y2="10"></line>
                         <line x1="12" y1="20" x2="12" y2="4"></line>
@@ -496,12 +528,12 @@
         </div>
         <div class="columns-header">
             <div>اليوم</div>
-            <div>عمل</div>
+            <div class="work-label">عمل</div>
+            <div class="workout-label">تمرين</div>
             <div class="prayer-head">
                 <span>الصلاة (5)</span>
                 <span class="bonus-label">امتياز</span>
             </div>
-            <div class="workout-label">تمرين</div>
             <div class="hifz-label">حفظ</div>
             <div>لغة</div>
         </div>
@@ -509,29 +541,44 @@
 
     <div id="days-container"></div>
 
-    <!-- نافذة مجموع الأيام -->
+    <!-- نافذة الإحصائيات: الأولى للتمرين والحفظ واللغة فقط، والثانية منفصلة للعمل والصلوات -->
     <div class="stats-backdrop" id="stats-backdrop" role="dialog" aria-modal="true" aria-labelledby="stats-title">
-        <div class="stats-card">
-            <div class="stats-head">
-                <h2 id="stats-title">مجموع الأيام المنجزة</h2>
-                <button class="stats-close" id="stats-close" type="button" aria-label="إغلاق">×</button>
+        <div class="stats-sheet">
+            <div class="stats-header">
+                <h2 id="stats-title">مجموع الأيام</h2>
+                <button class="stats-close" id="stats-close" type="button" aria-label="إغلاق">✕</button>
             </div>
-            <div class="stats-grid">
+            <div class="stats-list">
                 <div class="stat-item">
                     <span>أيام التمرين</span>
-                    <span class="stat-value workout" id="stat-workout">0 / 400</span>
+                    <span class="stat-value" id="stat-workout">0 يوم</span>
                 </div>
                 <div class="stat-item">
                     <span>أيام تعلم اللغة</span>
-                    <span class="stat-value lang" id="stat-lang">0 / 400</span>
+                    <span class="stat-value" id="stat-lang">0 يوم</span>
                 </div>
                 <div class="stat-item">
                     <span>أيام الحفظ</span>
-                    <span class="stat-value hifz" id="stat-hifz">0 / 400</span>
+                    <span class="stat-value" id="stat-hifz">0 يوم</span>
                 </div>
+            </div>
+
+            <button class="extra-stats-toggle" id="extra-stats-toggle" type="button" aria-expanded="false">
+                <span>قائمة العمل والصلوات (منفصلة)</span>
+                <span id="extra-stats-arrow">+</span>
+            </button>
+            <div class="extra-stats-panel" id="extra-stats-panel">
                 <div class="stat-item">
                     <span>أيام العمل</span>
-                    <span class="stat-value" id="stat-work">0 / 400</span>
+                    <span class="stat-value" id="stat-work">0 يوم</span>
+                </div>
+                <div class="stat-item">
+                    <span>مجموع الصلوات المؤداة</span>
+                    <span class="stat-value" id="stat-prayers">0 صلاة</span>
+                </div>
+                <div class="stat-item">
+                    <span>أيام الامتياز</span>
+                    <span class="stat-value" id="stat-bonus">0 يوم</span>
                 </div>
             </div>
         </div>
@@ -549,8 +596,7 @@
         const TOTAL_DAYS = 400;
         const PRIMARY_KEY = 'tracker_400_days_data_v3';
         const BACKUP_KEY = 'tracker_400_days_backup_v3';
-        const LEGACY_KEY = 'tracker_400_days_data_v2';
-        const DB_NAME = 'Tracker400DB_v3';
+        const DB_NAME = 'Tracker400DB';
         const STORE_NAME = 'tracker_store';
 
         let savedData = {};
@@ -566,8 +612,10 @@
         const statsBtn = document.getElementById('stats-btn');
         const statsBackdrop = document.getElementById('stats-backdrop');
         const statsClose = document.getElementById('stats-close');
+        const extraStatsToggle = document.getElementById('extra-stats-toggle');
+        const extraStatsPanel = document.getElementById('extra-stats-panel');
+        const extraStatsArrow = document.getElementById('extra-stats-arrow');
 
-        // توليد أيقونة PNG مدمجة وmanifest لتشغيل التطبيق في وضع standalone
         function setupAppMeta() {
             const canvas = document.createElement('canvas');
             canvas.width = 512;
@@ -676,21 +724,6 @@
             return Boolean(obj && typeof obj === 'object' && Object.keys(obj).length > 0);
         }
 
-        function normalizeDayData(raw) {
-            const d = raw && typeof raw === 'object' ? raw : {};
-            const legacyWork = Boolean(d.start && d.end);
-            return {
-                work: typeof d.work === 'boolean' ? d.work : legacyWork,
-                prayers: Array.isArray(d.prayers)
-                    ? [0, 1, 2, 3, 4].map(i => Boolean(d.prayers[i]))
-                    : [false, false, false, false, false],
-                bonus: Boolean(d.bonus),
-                workout: Boolean(d.workout),
-                hifz: Boolean(d.hifz),
-                lang: Boolean(d.lang)
-            };
-        }
-
         function showSavingIndicator(msg = 'جاري الحفظ...') {
             clearTimeout(hideToastTimer);
             headerStatus.classList.remove('saved');
@@ -715,11 +748,13 @@
             }, 900);
         }
 
-        function updateStatsModal() {
+        function updateStatsValues() {
             let workoutDays = 0;
             let langDays = 0;
             let hifzDays = 0;
             let workDays = 0;
+            let prayersCount = 0;
+            let bonusDays = 0;
 
             for (let day = 1; day <= TOTAL_DAYS; day++) {
                 const d = savedData[day];
@@ -728,17 +763,23 @@
                 if (d.lang) langDays++;
                 if (d.hifz) hifzDays++;
                 if (d.work) workDays++;
+                if (d.bonus) bonusDays++;
+                if (Array.isArray(d.prayers)) {
+                    prayersCount += d.prayers.filter(Boolean).length;
+                }
             }
 
-            document.getElementById('stat-workout').textContent = `${workoutDays} / ${TOTAL_DAYS}`;
-            document.getElementById('stat-lang').textContent = `${langDays} / ${TOTAL_DAYS}`;
-            document.getElementById('stat-hifz').textContent = `${hifzDays} / ${TOTAL_DAYS}`;
-            document.getElementById('stat-work').textContent = `${workDays} / ${TOTAL_DAYS}`;
+            document.getElementById('stat-workout').textContent = `${workoutDays} يوم`;
+            document.getElementById('stat-lang').textContent = `${langDays} يوم`;
+            document.getElementById('stat-hifz').textContent = `${hifzDays} يوم`;
+            document.getElementById('stat-work').textContent = `${workDays} يوم`;
+            document.getElementById('stat-prayers').textContent = `${prayersCount} صلاة`;
+            document.getElementById('stat-bonus').textContent = `${bonusDays} يوم`;
         }
 
         async function persistData() {
             showSavingIndicator();
-            updateStatsModal();
+            updateStatsValues();
 
             const payload = JSON.stringify(savedData);
             try {
@@ -750,11 +791,11 @@
 
             setTimeout(() => {
                 showSavedAndHide();
-            }, 220);
+            }, 250);
         }
 
         function checkRowCompletion(row, dayData) {
-            const allPrayers = dayData.prayers && dayData.prayers.every(Boolean);
+            const allPrayers = Array.isArray(dayData.prayers) && dayData.prayers.every(Boolean);
             if (allPrayers && dayData.work && dayData.workout && dayData.hifz && dayData.lang) {
                 row.classList.add('completed-row');
             } else {
@@ -767,8 +808,20 @@
             const fragment = document.createDocumentFragment();
 
             for (let day = 1; day <= TOTAL_DAYS; day++) {
-                savedData[day] = normalizeDayData(savedData[day]);
+                if (!savedData[day]) {
+                    savedData[day] = {
+                        work: false,
+                        workout: false,
+                        prayers: [false, false, false, false, false],
+                        bonus: false,
+                        hifz: false,
+                        lang: false
+                    };
+                }
                 const d = savedData[day];
+                if (!Array.isArray(d.prayers)) {
+                    d.prayers = [false, false, false, false, false];
+                }
 
                 const row = document.createElement('div');
                 row.className = 'day-row';
@@ -779,8 +832,11 @@
                         ${day}
                         <span>يوم</span>
                     </div>
-                    <div class="cell-center">
+                    <div class="work-group">
                         <input type="checkbox" class="cb-box cb-work" ${d.work ? 'checked' : ''} aria-label="العمل">
+                    </div>
+                    <div class="workout-group">
+                        <input type="checkbox" class="cb-box cb-workout" ${d.workout ? 'checked' : ''} aria-label="التمرين">
                     </div>
                     <div class="prayers-group">
                         <input type="checkbox" class="cb-box p-cb" data-idx="0" ${d.prayers[0] ? 'checked' : ''} aria-label="صلاة 1">
@@ -790,13 +846,10 @@
                         <input type="checkbox" class="cb-box p-cb" data-idx="4" ${d.prayers[4] ? 'checked' : ''} aria-label="صلاة 5">
                         <input type="checkbox" class="cb-box cb-bonus" ${d.bonus ? 'checked' : ''} aria-label="امتياز">
                     </div>
-                    <div class="cell-center">
-                        <input type="checkbox" class="cb-box cb-workout" ${d.workout ? 'checked' : ''} aria-label="التمرين">
-                    </div>
-                    <div class="cell-center">
+                    <div class="hifz-group">
                         <input type="checkbox" class="cb-box cb-hifz" ${d.hifz ? 'checked' : ''} aria-label="الحفظ">
                     </div>
-                    <div class="cell-center">
+                    <div class="lang-group">
                         <input type="checkbox" class="cb-box cb-lang" ${d.lang ? 'checked' : ''} aria-label="تعلم اللغة">
                     </div>
                 `;
@@ -804,6 +857,13 @@
                 const workCb = row.querySelector('.cb-work');
                 workCb.addEventListener('change', () => {
                     savedData[day].work = workCb.checked;
+                    checkRowCompletion(row, savedData[day]);
+                    persistData();
+                });
+
+                const workoutCb = row.querySelector('.cb-workout');
+                workoutCb.addEventListener('change', () => {
+                    savedData[day].workout = workoutCb.checked;
                     checkRowCompletion(row, savedData[day]);
                     persistData();
                 });
@@ -820,13 +880,6 @@
                 const bonusCb = row.querySelector('.cb-bonus');
                 bonusCb.addEventListener('change', () => {
                     savedData[day].bonus = bonusCb.checked;
-                    persistData();
-                });
-
-                const workoutCb = row.querySelector('.cb-workout');
-                workoutCb.addEventListener('change', () => {
-                    savedData[day].workout = workoutCb.checked;
-                    checkRowCompletion(row, savedData[day]);
                     persistData();
                 });
 
@@ -848,8 +901,31 @@
             }
 
             container.appendChild(fragment);
-            updateStatsModal();
+            updateStatsValues();
         }
+
+        function openStatsModal() {
+            updateStatsValues();
+            statsBackdrop.classList.add('open');
+            statsBtn.classList.add('active');
+        }
+
+        function closeStatsModal() {
+            statsBackdrop.classList.remove('open');
+            statsBtn.classList.remove('active');
+        }
+
+        statsBtn.addEventListener('click', openStatsModal);
+        statsClose.addEventListener('click', closeStatsModal);
+        statsBackdrop.addEventListener('click', (e) => {
+            if (e.target === statsBackdrop) closeStatsModal();
+        });
+
+        extraStatsToggle.addEventListener('click', () => {
+            const isOpen = extraStatsPanel.classList.toggle('open');
+            extraStatsToggle.setAttribute('aria-expanded', String(isOpen));
+            extraStatsArrow.textContent = isOpen ? '−' : '+';
+        });
 
         function buildHtmlWithEmbeddedData() {
             const safeJson = JSON.stringify(savedData).replace(/<\/script>/gi, '<\\/script>');
@@ -895,22 +971,6 @@
             }
         });
 
-        statsBtn.addEventListener('click', () => {
-            updateStatsModal();
-            statsBackdrop.classList.add('open');
-            statsBtn.classList.add('active');
-        });
-
-        function closeStats() {
-            statsBackdrop.classList.remove('open');
-            statsBtn.classList.remove('active');
-        }
-
-        statsClose.addEventListener('click', closeStats);
-        statsBackdrop.addEventListener('click', (e) => {
-            if (e.target === statsBackdrop) closeStats();
-        });
-
         async function initApp() {
             setupAppMeta();
 
@@ -918,25 +978,18 @@
             const embedded = seedEl ? safeParse(seedEl.textContent) : null;
             const primary = safeParse(localStorage.getItem(PRIMARY_KEY));
             const backup = safeParse(localStorage.getItem(BACKUP_KEY));
-            const legacy = safeParse(localStorage.getItem(LEGACY_KEY));
             const idbData = await loadFromIndexedDB();
 
-            let rawSource = {};
             if (hasAnyEntries(primary)) {
-                rawSource = primary;
+                savedData = primary;
             } else if (hasAnyEntries(backup)) {
-                rawSource = backup;
+                savedData = backup;
             } else if (hasAnyEntries(idbData)) {
-                rawSource = idbData;
+                savedData = idbData;
             } else if (hasAnyEntries(embedded)) {
-                rawSource = embedded;
-            } else if (hasAnyEntries(legacy)) {
-                rawSource = legacy;
-            }
-
-            savedData = {};
-            for (let day = 1; day <= TOTAL_DAYS; day++) {
-                savedData[day] = normalizeDayData(rawSource[day]);
+                savedData = embedded;
+            } else {
+                savedData = {};
             }
 
             renderDays();
