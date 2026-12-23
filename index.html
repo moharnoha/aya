@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="400 day">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="icon" id="favicon-link" type="image/svg+xml" href="./icon-512.png">
+<link rel="icon" id="favicon-link" type="image/png" href="./icon-512.png">
 <link rel="apple-touch-icon" sizes="180x180" id="apple-icon-link" href="./icon-180.png">
 <link rel="manifest" id="manifest-link" href="./manifest.webmanifest">
 <style>
@@ -73,14 +73,6 @@ header {
     align-items: center;
     gap: 6px;
     min-width: 0;
-}
-.app-thumb {
-    width: 24px;
-    height: 24px;
-    border-radius: 7px;
-    object-fit: cover;
-    border: 1px solid var(--border-color);
-    flex-shrink: 0;
 }
 h1 {
     font-size: 15px;
@@ -398,7 +390,6 @@ h1 {
 <header>
     <div class="header-top">
         <div class="title-group">
-            <img class="app-thumb" id="app-thumb" src="./icon-180.png" alt="400 day">
             <h1>400 day</h1>
             <div class="save-indicator" id="header-save-status">
                 <span class="spinner"></span>
@@ -548,16 +539,34 @@ function setupAppMeta() {
     const bgEl = document.getElementById('bg-artwork');
     if (bgEl) bgEl.style.backgroundImage = `url("${svgUrl}")`;
 
-    const thumbEl = document.getElementById('app-thumb');
-    if (thumbEl) thumbEl.src = './icon-180.png';
-
-    const faviconLink = document.getElementById('favicon-link');
-    if (faviconLink) faviconLink.href = './icon-512.png';
-
     const appleLink = document.getElementById('apple-icon-link');
-    if (appleLink) appleLink.href = './icon-180.png';
-
+    const faviconLink = document.getElementById('favicon-link');
     const manifestLink = document.getElementById('manifest-link');
+
+    const probe = new Image();
+    probe.onload = () => {
+        if (appleLink) appleLink.href = './icon-180.png';
+        if (faviconLink) {
+            faviconLink.type = 'image/png';
+            faviconLink.href = './icon-512.png';
+        }
+    };
+    probe.onerror = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        const img = new Image();
+        img.onload = () => {
+            ctx.drawImage(img, 0, 0, 512, 512);
+            const fallbackPng = canvas.toDataURL('image/png');
+            if (appleLink) appleLink.href = fallbackPng;
+            if (faviconLink) faviconLink.href = fallbackPng;
+        };
+        img.src = svgUrl;
+    };
+    probe.src = './icon-180.png';
+
     if (manifestLink) manifestLink.href = './manifest.webmanifest';
 
     if ('serviceWorker' in navigator) {
