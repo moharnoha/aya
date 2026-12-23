@@ -3,14 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#FFFFFF">
-    <meta name="mobile-web-app-capable" content="yes">
+    <title>جدول الـ 400 يوم</title>
+
+    <!-- إعدادات تشغيل كتطبيق مستقل (إخفاء شريط المتصفح بعد الإضافة للشاشة الرئيسية) -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="400 يوم">
-    <link rel="manifest" id="pwa-manifest">
-    <link rel="apple-touch-icon" id="apple-icon" href="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=512&q=80">
-    <title>متتبع الـ 400 يوم</title>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#FFFFFF">
+
+    <!-- أيقونة التطبيق لـ iPhone / iPad -->
+    <link rel="apple-touch-icon" id="apple-icon-link" href="">
+    <link rel="manifest" id="manifest-link" href="">
+
     <style>
         :root {
             --bg-color: #FFFFFF;
@@ -35,7 +40,6 @@
         body {
             background-color: var(--bg-color);
             color: var(--text-color);
-            padding-top: env(safe-area-inset-top);
             padding-bottom: calc(40px + env(safe-area-inset-bottom));
             max-width: 480px;
             margin: 0 auto;
@@ -440,44 +444,6 @@
     <script id="embedded-data-seed" type="application/json">{}</script>
 
     <script>
-        // ===== إعدادات وضع التطبيق (PWA / Add to Home Screen) مع صورة من الإنترنت =====
-        (function setupAppMode() {
-            const webIconUrl = 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=512&q=80';
-            const fallbackSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0066CC"/><text x="256" y="305" text-anchor="middle" font-size="150" font-weight="700" fill="#FFFFFF" font-family="Arial, sans-serif">400</text></svg>`;
-            const fallbackUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fallbackSvg);
-
-            const appleIconEl = document.getElementById('apple-icon');
-            if (appleIconEl) {
-                appleIconEl.href = webIconUrl;
-                const probe = new Image();
-                probe.onerror = () => { appleIconEl.href = fallbackUrl; };
-                probe.src = webIconUrl;
-            }
-
-            const manifestObj = {
-                name: 'متتبع الـ 400 يوم',
-                short_name: '400 يوم',
-                start_url: './',
-                scope: './',
-                display: 'standalone',
-                display_override: ['standalone', 'fullscreen'],
-                background_color: '#FFFFFF',
-                theme_color: '#FFFFFF',
-                dir: 'rtl',
-                lang: 'ar',
-                icons: [
-                    { src: webIconUrl, sizes: '192x192', type: 'image/jpeg', purpose: 'any' },
-                    { src: webIconUrl, sizes: '512x512', type: 'image/jpeg', purpose: 'any' }
-                ]
-            };
-
-            const manifestEl = document.getElementById('pwa-manifest');
-            if (manifestEl && window.Blob && URL.createObjectURL) {
-                const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-                manifestEl.href = URL.createObjectURL(blob);
-            }
-        })();
-
         const TOTAL_DAYS = 400;
         const PRIMARY_KEY = 'tracker_400_days_data_v2';
         const BACKUP_KEY = 'tracker_400_days_backup_v2';
@@ -495,6 +461,50 @@
         const toastText = document.getElementById('toast-text');
         const copyBtn = document.getElementById('copy-code-btn');
         const copyIcon = document.getElementById('copy-icon');
+
+        // توليد أيقونة PNG مدمجة وmanifest لتشغيل التطبيق في وضع standalone
+        function setupAppMeta() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#0066CC';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, 512, 512, 112);
+            ctx.fill();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 165px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('400', 256, 232);
+
+            ctx.font = '600 68px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText('يوم', 256, 365);
+
+            const iconDataUrl = canvas.toDataURL('image/png');
+            const appleLink = document.getElementById('apple-icon-link');
+            if (appleLink) appleLink.href = iconDataUrl;
+
+            const manifest = {
+                name: 'جدول الـ 400 يوم',
+                short_name: '400 يوم',
+                start_url: './',
+                scope: './',
+                display: 'standalone',
+                background_color: '#FFFFFF',
+                theme_color: '#FFFFFF',
+                icons: [
+                    { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                ]
+            };
+
+            const manifestLink = document.getElementById('manifest-link');
+            if (manifestLink) {
+                manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+            }
+        }
 
         // ===== نظام الحفظ المزدوج (IndexedDB + localStorage + نسخة احتياطية داخلية) =====
         function openDB() {
@@ -563,7 +573,6 @@
             return Boolean(obj && typeof obj === 'object' && Object.keys(obj).length > 0);
         }
 
-        // إظهار علامة التحميل ثم إخفاؤها عند اكتمال الحفظ
         function showSavingIndicator(msg = 'جاري الحفظ...') {
             clearTimeout(hideToastTimer);
             headerStatus.classList.remove('saved');
@@ -751,7 +760,6 @@
             updateGlobalSummary();
         }
 
-        // ===== نسخ الكود كاملاً مع البيانات المدمجة داخله =====
         function buildHtmlWithEmbeddedData() {
             const safeJson = JSON.stringify(savedData).replace(/<\/script>/gi, '<\\/script>');
             const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
@@ -796,8 +804,9 @@
             }
         });
 
-        // ===== التهيئة وتحميل البيانات من أقوى مصدر متاح =====
         async function initApp() {
+            setupAppMeta();
+
             const seedEl = document.getElementById('embedded-data-seed');
             const embedded = seedEl ? safeParse(seedEl.textContent) : null;
             const primary = safeParse(localStorage.getItem(PRIMARY_KEY));
